@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>滴滴网约车 · 组织架构</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─── LIGHT MODE (default) ─── */
+:root {
+  --orange:      #D95C00;
+  --orange-glow: rgba(217,92,0,0.08);
+  --gold:        #96680A;
+  --bg:          #F2EFE9;
+  --bg3:         #FFFFFF;
+  --surface:     #FFFFFF;
+  --surface2:    #F7F4EF;
+  --border:      rgba(0,0,0,0.09);
+  --border-hot:  rgba(217,92,0,0.28);
+  --text:        #18181E;
+  --text-muted:  #585870;
+  --text-dim:    #A0A0B8;
+  --teal:        #0D6650;
+  --purple:      #4E45B0;
+  --coral:       #8F3818;
+  --amber:       #7A4A08;
+  --blue:        #175AA0;
+  --h1:          #18181E;
+  --header-bg:   linear-gradient(180deg,#EAE6DE 0%,#F2EFE9 100%);
+  --shadow:      0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+}
+
+/* ─── DARK MODE ─── */
+body.dark {
+  --orange:      #FF6B00;
+  --orange-glow: rgba(255,107,0,0.14);
+  --gold:        #F0A500;
+  --bg:          #0A0A0F;
+  --bg3:         #181825;
+  --surface:     #1E1E2E;
+  --surface2:    #252538;
+  --border:      rgba(255,255,255,0.07);
+  --border-hot:  rgba(255,107,0,0.35);
+  --text:        #E8E8F0;
+  --text-muted:  #7878A0;
+  --text-dim:    #4A4A68;
+  --teal:        #00C9A7;
+  --purple:      #8B5CF6;
+  --coral:       #FF6B6B;
+  --amber:       #F59E0B;
+  --blue:        #3B82F6;
+  --h1:          #FFFFFF;
+  --header-bg:   linear-gradient(180deg,#0D0D16 0%,#0A0A0F 100%);
+  --shadow:      0 1px 4px rgba(0,0,0,0.4);
+}
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background .25s, color .25s;
+}
+
+/* ─── THEME BUTTON ─── */
+.theme-btn {
+  position: fixed; top: 20px; right: 24px; z-index: 999;
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 7px 16px 7px 12px;
+  cursor: pointer; font-family: inherit;
+  font-size: 12px; font-weight: 500; color: var(--text-muted);
+  box-shadow: var(--shadow);
+  transition: border-color .2s, color .2s, background .25s;
+  user-select: none;
+}
+.theme-btn:hover { border-color: var(--border-hot); color: var(--text); }
+.theme-btn .ico { font-size: 15px; line-height: 1; }
+
+.home-btn {
+  position: fixed; top: 20px; left: 24px; z-index: 999;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 7px 16px 7px 12px;
+  color: var(--text-muted); font-size: 12px; font-weight: 500;
+  text-decoration: none; box-shadow: var(--shadow);
+  transition: border-color .2s, color .2s, background .25s;
+}
+.home-btn:hover { border-color: var(--border-hot); color: var(--text); }
+
+/* ─── HEADER ─── */
+.header {
+  padding: 52px 40px 32px; border-bottom: 1px solid var(--border);
+  background: var(--header-bg); position: relative; transition: background .25s;
+}
+.header::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg,transparent,var(--orange),transparent);
+}
+.header-tag {
+  font-size: 10px; font-weight: 500; letter-spacing: 3px;
+  color: var(--orange); text-transform: uppercase; margin-bottom: 12px;
+}
+.header h1 { font-size: 26px; font-weight: 700; letter-spacing: -.5px; color: var(--h1); }
+.header h1 em { font-style: normal; color: var(--orange); }
+.header-sub { margin-top: 6px; font-size: 13px; color: var(--text-muted); font-weight: 300; }
+.chips { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+.chip {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 12px;
+  font-size: 11px; color: var(--text-muted); transition: background .25s;
+}
+.chip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+
+/* ─── MAIN ─── */
+.main { padding: 36px 40px; max-width: 1400px; margin: 0 auto; }
+
+/* ─── SECTION LABEL ─── */
+.sec {
+  font-size: 10px; font-weight: 500; letter-spacing: 2.5px;
+  color: var(--text-dim); text-transform: uppercase;
+  margin-bottom: 14px; margin-top: 36px;
+}
+.sec:first-child { margin-top: 0; }
+
+/* ─── GROUP BANNER ─── */
+.group-card {
+  background: var(--surface); border: 1px solid var(--border-hot);
+  border-radius: 12px; padding: 18px 24px;
+  display: flex; align-items: center; gap: 16px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow); transition: background .25s;
+}
+.group-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,var(--orange),var(--gold),var(--orange)); opacity: .5;
+}
+.g-ico {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--orange-glow); border: 1px solid var(--border-hot);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.g-info h2 { font-size: 17px; font-weight: 700; color: var(--text); }
+.g-info p  { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+.g-badge {
+  margin-left: auto; font-size: 10px; font-weight: 600; letter-spacing: .5px;
+  color: var(--orange); background: var(--orange-glow);
+  border: 1px solid var(--border-hot); border-radius: 4px; padding: 4px 10px; white-space: nowrap;
+}
+
+/* ─── PLATFORM GRID ─── */
+.plat-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+/* ─── PLATFORM CARD ─── */
+.plat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+  cursor: pointer; transition: border-color .2s, background .25s;
+  box-shadow: var(--shadow);
+}
+.plat-card:hover { border-color: var(--border-hot); }
+.plat-card.star  { border-color: rgba(217,92,0,.25); }
+body.dark .plat-card.star { border-color: rgba(255,107,0,.3); }
+
+.ph {
+  padding: 14px 18px; display: flex; align-items: center; gap: 10px;
+  background: var(--surface2); transition: background .25s;
+}
+.ph > div { min-width: 0; }
+.p-ico { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.ph h3 { font-size: 13px; font-weight: 700; color: var(--text); }
+.ph p  { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.ph h3, .ph p { overflow-wrap: anywhere; }
+.ptog {
+  margin-left: auto; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--border); background: none; color: var(--text-muted); font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .2s; flex-shrink: 0;
+}
+.plat-card.open .ptog { background: var(--orange); border-color: var(--orange); color: #fff; transform: rotate(45deg); }
+
+/* hidden until .open */
+.pb { display: none; padding: 0 18px 16px; border-top: 1px solid var(--border); }
+.plat-card.open .pb { display: block; }
+
+/* role items inside platform cards */
+.roles { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.role { background: var(--bg3); border-radius: 8px; padding: 10px 12px; border-left: 2px solid transparent; transition: background .25s; }
+.co { border-left-color: var(--orange); }
+.ct { border-left-color: var(--teal); }
+.cp { border-left-color: var(--purple); }
+.cb { border-left-color: var(--blue); }
+.cg { border-left-color: var(--gold); }
+.cc { border-left-color: var(--coral); }
+.rn { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.role ul { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.role ul li { font-size: 11px; color: var(--text-muted); padding-left: 10px; position: relative; line-height: 1.6; }
+.role ul li::before { content: '·'; position: absolute; left: 0; color: var(--text-dim); }
+
+/* ─── FUNC GRID ─── */
+.func-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+/* ─── FUNC CARD ─── */
+.func-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; cursor: pointer;
+  transition: border-color .2s, background .25s; box-shadow: var(--shadow);
+}
+.func-card:hover { border-color: var(--border-hot); }
+
+.fh { padding: 13px 14px 13px 18px; display: flex; align-items: center; gap: 9px; position: relative; }
+.fbar { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 3px 0 0 3px; }
+.fo .fbar { background: var(--teal); }
+.fp .fbar { background: var(--purple); }
+.fm .fbar { background: var(--coral); }
+.fc .fbar { background: var(--amber); }
+
+.fico  { font-size: 17px; }
+.flbl  { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.fcnt  { margin-left: auto; font-size: 10px; color: var(--text-dim); font-weight: 500; }
+.ftog {
+  width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border);
+  background: none; color: var(--text-muted); font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform .2s; flex-shrink: 0; margin-left: 6px;
+}
+.func-card.open .ftog { transform: rotate(45deg); }
+
+/* hidden until .open */
+.fb { display: none; padding: 0 10px 10px; border-top: 1px solid var(--border); }
+.func-card.open .fb { display: block; }
+
+/* ─── DEPT ITEM ─── */
+.dept {
+  margin-top: 8px; background: var(--bg3); border-radius: 8px; overflow: hidden;
+  cursor: pointer; border: 1px solid transparent; transition: border-color .15s, background .25s;
+}
+.dept:hover { border-color: var(--border); }
+.dept.open  { border-color: rgba(0,0,0,.1); }
+body.dark .dept.open { border-color: rgba(255,255,255,.1); }
+
+.dh { padding: 9px 12px; display: flex; align-items: center; gap: 7px; }
+.dn { font-size: 12px; font-weight: 700; color: var(--text); flex: 1; }
+.ds { font-size: 10px; color: var(--text-dim); }
+.da { font-size: 10px; color: var(--text-dim); transition: transform .2s; }
+.dept.open .da { transform: rotate(90deg); }
+
+/* hidden until .open */
+.db { display: none; padding: 0 12px 12px; border-top: 1px solid var(--border); }
+.dept.open .db { display: block; }
+
+.pos-list { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+.pos { background: var(--surface); border-radius: 6px; padding: 9px 11px; transition: background .25s; }
+.pt  { font-size: 11px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.pos ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.pos ul li { font-size: 10px; color: var(--text-muted); padding-left: 10px; position: relative; line-height: 1.6; }
+.pos ul li::before { content: '›'; position: absolute; left: 0; color: var(--text-dim); }
+
+/* ─── TAGS ─── */
+.tag { display: inline-block; font-size: 9px; font-weight: 500; letter-spacing: .5px; padding: 2px 7px; border-radius: 3px; margin-left: 5px; vertical-align: middle; border: 1px solid transparent; }
+.tc  { background: var(--orange-glow); color: var(--orange); border-color: var(--border-hot); }
+.tk  { background: rgba(13,102,80,.08); color: var(--teal); border-color: rgba(13,102,80,.2); }
+body.dark .tk { background: rgba(0,201,167,.1); border-color: rgba(0,201,167,.25); color: var(--teal); }
+
+/* ─── FOOTER ─── */
+.footer { margin-top: 56px; padding: 22px 40px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-dim); text-align: center; }
+
+@media (max-width: 1200px) {
+  .plat-grid { grid-template-columns: 1fr 1fr; }
+  .main { padding: 30px 24px; }
+}
+
+@media (max-width: 960px) {
+  .header { padding: 44px 24px 24px; }
+  .header h1 { font-size: 24px; }
+  .theme-btn { top: 14px; right: 14px; }
+
+  .plat-grid, .func-grid { grid-template-columns: 1fr 1fr; }
+  .main { padding: 24px 18px; }
+
+  .group-card { flex-wrap: wrap; align-items: flex-start; }
+  .g-badge { margin-left: 0; }
+
+  .ph { align-items: flex-start; }
+  .ptog { margin-top: 2px; }
+
+  .fh { align-items: flex-start; }
+  .ftog { margin-top: 1px; }
+
+  .footer { padding: 20px 20px; }
+}
+
+@media (max-width: 700px) {
+  .plat-grid, .func-grid { grid-template-columns: 1fr; }
+
+  .header-tag { letter-spacing: 2px; }
+  .header h1 { font-size: 22px; line-height: 1.35; }
+  .header-sub { font-size: 12px; }
+
+  .chips { gap: 8px; }
+  .chip {
+    width: 100%;
+    font-size: 10px;
+    padding: 6px 10px;
+  }
+
+  .main { padding: 18px 12px; }
+  .sec { letter-spacing: 1.5px; }
+
+  .theme-btn {
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+    padding: 7px 12px 7px 10px;
+  }
+
+  .home-btn {
+    top: 12px;
+    left: 12px;
+    padding: 7px 12px 7px 10px;
+  }
+
+  .ph, .fh { padding: 12px 12px 12px 14px; }
+  .dh { padding: 9px 10px; }
+  .db { padding: 0 10px 10px; }
+
+  .g-info h2 { font-size: 16px; }
+  .g-info p { font-size: 11px; }
+
+  .footer {
+    margin-top: 40px;
+    padding: 16px 12px;
+    font-size: 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<a class="home-btn" href="./index.html">← 返回首页</a>
+<button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+  <span class="ico">🌙</span><span id="themeTxt">夜间模式</span>
+</button>
+
+<div class="header">
+  <div class="header-tag">组织架构 · 研究报告</div>
+  <h1>滴滴<em>网约车</em>平台组织架构</h1>
+  <p class="header-sub">基于公开内部信及行业报道整理，聚焦运营 / 产品研发 / 市场 / 客服条线</p>
+  <div class="chips">
+    <div class="chip"><div class="dot"></div>网约车平台公司 · 城市运输事业群 · 车主服务公司</div>
+    <div class="chip"><div class="dot"></div>CEO 程维 · 永久合伙人 柳青</div>
+    <div class="chip"><div class="dot"></div>点击各卡片可展开部门与岗位详情</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="sec">集团顶层</div>
+  <div class="group-card">
+    <div class="g-ico">🏢</div>
+    <div class="g-info">
+      <h2>滴滴出行集团</h2>
+      <p>董事长兼CEO：程维（Will）｜ 永久合伙人：柳青（Jean）—— 分管人才、组织及社会责任</p>
+    </div>
+    <div class="g-badge">母体平台</div>
+  </div>
+
+  <div class="sec">平台公司 / 事业群</div>
+  <div class="plat-grid">
+
+    <div class="plat-card star" onclick="this.classList.toggle('open')">
+      <div class="ph">
+        <div class="p-ico" style="background:var(--orange-glow);border:1px solid var(--border-hot)">🚖</div>
+        <div><h3>网约车平台公司 <span class="tag tc">核心主体</span></h3><p>CEO 孙枢，兼任花小猪打车总经理，向程维汇报</p></div>
+        <button class="ptog">+</button>
+      </div>
+      <div class="pb">
+        <div class="roles">
+          <div class="role co"><div class="rn">CEO / 平台公司一把手</div><ul><li>统筹网约车整体业务目标（GMV、订单量、安全委KPI）</li><li>对国内市场占有率、日均单量负主责</li><li>协调乘客部、司机部、供需策略、城市大区四线协同</li></ul></div>
+          <div class="role ct"><div class="rn">执行总裁 / 副总裁（多位）</div><ul><li>分别分管乘客侧、司机侧、平台产品、区域运营等条线</li><li>推动OKR落地，跨线协调资源分配</li><li>代表公司参与政府沟通及行业协会工作</li></ul></div>
+          <div class="role cp"><div class="rn">安委会主任（兼任）</div><ul><li>负责网约车安全生产合规体系统筹</li><li>重大安全事件最终决策与对外发声</li><li>推进司机合规比例、行程录音录像等安全产品落地</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plat-card" onclick="this.classList.toggle('open')">
+      <div class="ph">
+        <div class="p-ico" style="background:rgba(23,90,160,.08);border:1px solid rgba(23,90,160,.18)">🏙️</div>
+        <div><h3>城市运输事业群</h3><p>CEO 付强，向程维汇报</p></div>
+        <button class="ptog">+</button>
+      </div>
+      <div class="pb">
+        <div class="roles">
+          <div class="role cb"><div class="rn">事业群CEO</div><ul><li>统筹两轮车、代驾、货运、跑腿四条业务线</li><li>共享城市运力/BD资源，发挥协同效益</li></ul></div>
+          <div class="role ct"><div class="rn">两轮车事业部总经理（张治东）</div><ul><li>青桔单车 + 街兔电单车双品牌运营</li><li>毛利管理、单城盈亏平衡及规模扩张</li><li>政府牌照谈判及车辆投放合规</li></ul></div>
+          <div class="role cc"><div class="rn">代驾/货运事业部总经理（赵辉）</div><ul><li>代驾司机招募培训及服务质量管理</li><li>货运平台运力调度与商家拓展</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plat-card" onclick="this.classList.toggle('open')">
+      <div class="ph">
+        <div class="p-ico" style="background:rgba(13,102,80,.08);border:1px solid rgba(13,102,80,.18)">🔧</div>
+        <div><h3>车主服务公司</h3><p>总经理 杨峻，向程维汇报</p></div>
+        <button class="ptog">+</button>
+      </div>
+      <div class="pb">
+        <div class="roles">
+          <div class="role ct"><div class="rn">总经理</div><ul><li>建设一站式汽车运营和车主服务平台</li><li>为网约车合规需求提供车辆资源保障</li><li>探索新能源汽车销售与汽车新零售</li></ul></div>
+          <div class="role cg"><div class="rn">车辆合规部 / 汽车后市场服务部</div><ul><li>维保、加油、充电等车辆后市场服务</li><li>定制车业务（AMC汽车创新中心）</li><li>司机车辆合规率管理与报废退出</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plat-card" onclick="this.classList.toggle('open')">
+      <div class="ph">
+        <div class="p-ico" style="background:rgba(78,69,176,.08);border:1px solid rgba(78,69,176,.18)">💻</div>
+        <div><h3>集团CTO / 职能线</h3><p>CTO 张博（Bob）</p></div>
+        <button class="ptog">+</button>
+      </div>
+      <div class="pb">
+        <div class="roles">
+          <div class="role cp"><div class="rn">首席技术官（CTO）</div><ul><li>负责出租车技术融合、AI Lab、无人驾驶技术路线</li><li>集团技术中台、数据平台、信息安全统筹</li></ul></div>
+          <div class="role co"><div class="rn">首席信息安全官（CISO）</div><ul><li>信息安全部、业务安全部、安全研究部</li><li>滴滴美国研究院（AI / 安全研究）</li></ul></div>
+          <div class="role ct"><div class="rn">集团职能：财务经管、法务、人力</div><ul><li>财务与经营管理部（CFO线）</li><li>法务部、人才组织（柳青分管）</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sec">网约车平台公司 · 四大职能条线</div>
+  <div class="func-grid">
+
+    <!-- 业务体系 -->
+    <div class="func-card fo" onclick="this.classList.toggle('open')">
+      <div class="fh"><div class="fbar"></div><div class="fico">📊</div><div class="flbl">业务体系</div><div class="fcnt">5 个部门</div><button class="ftog">+</button></div>
+      <div class="fb">
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">平台乘客</div><div class="ds">用户增长 · 品类运营 · 活动运营</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">平台乘客负责人</div><ul><li>对全平台发单用户规模、完单量与自然留存率负总责</li><li>统筹用户增长、品类运营、活动运营三条线，推动乘客侧整体策略制定</li><li>在同一leader机制下整合渠道投放、CRM与品类差异化增长资源</li></ul></div>
+            <div class="pos"><div class="pt">用户增长</div><ul><li><b>拉新方向：</b>渠道投放（应用商店/信息流/SEM）、渠道合作（异业BD/聚合平台导流）、端内裂变（邀请有礼/分享红包）</li><li><b>留存活跃：</b>CRM分层运营（Push/短信/App弹窗）、会员积分体系、发券与权益包策略</li><li>统筹新客首单转化漏斗与已有用户复购，管理全链路CAC与LTV</li></ul></div>
+            <div class="pos"><div class="pt">品类运营</div><ul><li>快车、专车、拼车、出租车、豪华车等品类策略制定与GMV负责</li><li>品类差异化体验设计：定价带、服务标准、品类心智塑造</li><li>跨品类联动促销与品类渗透率提升</li></ul></div>
+            <div class="pos"><div class="pt">活动运营</div><ul><li>全年大促节点（春节/五一/十一/双11）及日常主题活动策划与执行</li><li>活动效果追踪与ROI管理：曝光→领券→发单→完单全漏斗分析</li><li>联合品牌市场部打通品效合一的营销闭环</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">平台司机部</div><div class="ds">招募 · 培训 · 驾管 · 激励 · 治理</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">运力招募</div><ul><li><b>C端直招：</b>司机注册、背调审核、资质准入全流程管理</li><li><b>B端渠道：</b>DCP/HDMP 合作伙伴BD拓展与渠道运力引入</li><li>新司机冷启动激励设计与首单转化率追踪</li></ul></div>
+            <div class="pos"><div class="pt">精橙学院（司机培训）</div><ul><li>新司机上岗培训：平台规则、接单流程、服务标准</li><li>品类/场景专项培训：专车服务礼仪、拼车接驾规范、机场高铁站操作</li><li>问题司机召回培训：针对低分/投诉司机的定向提升课程</li></ul></div>
+            <div class="pos"><div class="pt">驾管/司服团队（日常运营）</div><ul><li>司服经理：对接司机队长、管理直营司机日常运营与服务质量</li><li>渠道经理：对接外部DCP/HDMP合作伙伴，保障渠道运力质量与稳定性</li><li>线下司机服务中心（驾管中心）网络运营与司机活动组织</li></ul></div>
+            <div class="pos"><div class="pt">司机激励与收入保障</div><ul><li>补贴策略设计：高峰冲单奖、在线时长奖励、品质服务加成</li><li>冲单奖励与收入保障计划：保底收入方案、新手任务包</li><li>激励ROI评估与动态调整，平衡成本与运力活跃度</li></ul></div>
+            <div class="pos"><div class="pt">司机治理与安全</div><ul><li>驾驶行为监控：AI算法 + 桔视行程记录仪实时检测疲劳驾驶/急刹/分心</li><li>合规考核：双证合规率管理、定期安全培训与考核</li><li>降级/拉黑机制：违规积分体系、严重违规即时清退</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">品牌市场部</div><div class="ds">传播 · 公关 · 品牌</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">品牌市场总监</div><ul><li>制定年度品牌传播策略与预算分配</li><li>与平台乘客平级协同，服务增长与品牌心智双目标</li></ul></div>
+            <div class="pos"><div class="pt">公关经理 / PR经理</div><ul><li>媒体关系维护与日常舆情监控</li><li>重大负面事件危机公关响应</li></ul></div>
+            <div class="pos"><div class="pt">社交媒体运营经理</div><ul><li>微博、微信、抖音、小红书等平台内容运营</li><li>节点营销创意策划与话题传播</li></ul></div>
+            <div class="pos"><div class="pt">创意设计师</div><ul><li>品牌视觉规范维护与应用物料设计</li><li>App内活动页面视觉设计</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">城市运营部（大区制）</div><div class="ds">全国九大区 · 本地运营</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">大区总经理</div><ul><li>对本大区整体订单量、市占率、盈亏负责</li><li>代表公司参与区域重大政府沟通</li></ul></div>
+            <div class="pos"><div class="pt">城市经理</div><ul><li>负责单城供需平衡、增长目标和用户体验</li><li>协调城市内司机/乘客/安全/政府关系四条线</li></ul></div>
+            <div class="pos"><div class="pt">城市运营 / 交易运营经理</div><ul><li>日常订单数据监控、异常归因与快速干预</li><li>商圈维度供需优化（机场、高铁站等热点）</li></ul></div>
+            <div class="pos"><div class="pt">政府关系 / 合规专员</div><ul><li>日常与交通局、主管部门沟通联络</li><li>合规整改跟进、12345投诉处理，新城开城牌照跟进</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">商业发展部</div><div class="ds">B2B企业用车</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">企业用车事业部总经理</div><ul><li>滴滴企业版产品与业务整体负责</li><li>年度服务企业数量与GMV目标</li></ul></div>
+            <div class="pos"><div class="pt">B端销售经理</div><ul><li>大客户（500人以上企业）开拓与维护</li><li>差旅、加班用车场景解决方案定制</li></ul></div>
+            <div class="pos"><div class="pt">B端运营经理</div><ul><li>企业后台管理系统功能需求收集与迭代</li><li>续费预警与客户健康度管理</li></ul></div>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 交易平台 MPT -->
+    <div class="func-card fm" onclick="this.classList.toggle('open')">
+      <div class="fh"><div class="fbar"></div><div class="fico">🔀</div><div class="flbl">交易平台（MPT）</div><div class="fcnt">4 个部门</div><button class="ftog">+</button></div>
+      <div class="fb">
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">派单与调度 <span class="tag tk">核心撮合</span></div><div class="ds">司乘实时撮合 · 空车引导 · 热区调度</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">派单算法工程师</div><ul><li>多目标优化：最小化接驾时长 + 最大化完单量与平台效率</li><li>实时高并发供需匹配算法研发，支撑峰值每秒600+单撮合</li><li>司乘偏好学习与个性化匹配策略迭代</li></ul></div>
+            <div class="pos"><div class="pt">调度策略工程师</div><ul><li>空车主动引导策略：向高需求区域推送引导信息</li><li>热区调度算法：基于供需预测实现运力再平衡</li><li>跨区域运力调配与特殊场景（机场/高铁站）专项调度</li></ul></div>
+            <div class="pos"><div class="pt">路径与时效工程师</div><ul><li>接驾与行程时效联合估算，提升预估准确率</li><li>路径规划与导航推荐优化，降低绕路率</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">供需预测 <span class="tag tk">上游输入</span></div><div class="ds">所有子团队的上游数据输入</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">供需预测算法工程师</div><ul><li>订单需求时空预测模型（节假日、天气、大型活动事件）</li><li>司机在线时长预测与运力供给建模</li><li>为派单引擎、运力调度、定价补贴提供统一预测信号</li></ul></div>
+            <div class="pos"><div class="pt">特征工程 & 数据工程师</div><ul><li>构建供需预测特征体系（时空、天气、事件、历史模式）</li><li>实时数据管道建设与模型serving链路优化</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">定价补贴与拼车</div><div class="ds">动态调价 · 司乘激励 · 多人匹配</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">定价策略工程师</div><ul><li>动态调价机制设计（峰值倍率、区域差价、品类差异定价）</li><li>价格弹性建模与方案对订单增量的影响评估</li></ul></div>
+            <div class="pos"><div class="pt">补贴策略工程师</div><ul><li>司乘双侧补贴分配优化，控制单均补贴成本</li><li>激励ROI建模与动态预算分配算法</li><li>反作弊检测：识别与拦截补贴套利行为</li></ul></div>
+            <div class="pos"><div class="pt">拼车匹配算法工程师</div><ul><li>多人时空匹配算法：路线相似度、绕路容忍度、时间窗口联合优化</li><li>实时拼车/预约拼车双模式撮合策略研发</li></ul></div>
+            <div class="pos"><div class="pt">拼车体验与定价策略</div><ul><li>拼成率与体验平衡：等待时长、绕路比例、座位利用率优化</li><li>拼车折扣定价模型与顺路合并算法迭代</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">生态治理引擎</div><div class="ds">安全 · 纠纷治理算法</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">安全算法工程师</div><ul><li>高风险订单实时识别（异常绕路、行程偏离、疲劳驾驶检测）</li><li>司乘安全评分模型与风险等级动态评估</li></ul></div>
+            <div class="pos"><div class="pt">纠纷治理算法工程师</div><ul><li>司乘纠纷自动判责算法（费用争议、服务评价异常）</li><li>防刷单、防作弊规则引擎与异常行为模式发现</li><li>治理策略效果评估与规则引擎迭代</li></ul></div>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 产品技术 -->
+    <div class="func-card fp" onclick="this.classList.toggle('open')">
+      <div class="fh"><div class="fbar"></div><div class="fico">⚙️</div><div class="flbl">产品技术</div><div class="fcnt">4 个部门</div><button class="ftog">+</button></div>
+      <div class="fb">
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">产品部 </div><div class="ds">8个二级团队：乘客 · 司机 · 交易 · 营销 · 客服 · 服务管控 · 安全 · 品类产品</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">乘客产品</div><ul><li>负责乘客端叫车主链路：发单、等车、行程、支付、评价</li><li>优化转化漏斗与体验指标（叫车成功率、完单率、NPS）</li></ul></div>
+            <div class="pos"><div class="pt">司机产品</div><ul><li>负责司机端接单、任务、收入、提现、成长体系</li><li>提升司机接单效率与在线体验，支撑运力稳定供给</li></ul></div>
+            <div class="pos"><div class="pt">交易产品</div><ul><li>负责交易链路产品化：派单规则配置、计价展示、订单履约机制</li><li>联动交易平台策略与算法，推进供需效率提升</li></ul></div>
+            <div class="pos"><div class="pt">营销产品</div><ul><li>负责券、活动、会员、积分等营销能力平台化建设</li><li>支撑拉新、促活、召回等增长场景的产品能力输出</li></ul></div>
+            <div class="pos"><div class="pt">客服产品</div><ul><li>负责客服工单、智能客服、人机协同、申诉处理流程产品化</li><li>提升问题解决效率与客服体系SLA</li></ul></div>
+            <div class="pos"><div class="pt">服务管控产品</div><ul><li>负责服务标准、质量巡检、违规处置、运营规则后台</li><li>支撑城市运营与服务治理的过程管理与数据闭环</li></ul></div>
+            <div class="pos"><div class="pt">安全产品</div><ul><li>负责行程安全能力：录音录像、紧急求助、风险预警等功能</li><li>联动安全策略与应急流程，提升安全防控和处置效率</li></ul></div>
+            <div class="pos"><div class="pt">品类产品</div><ul><li>负责快车、专车、拼车、出租车等品类的差异化产品方案</li><li>统一品类能力底座并支持品类增长目标达成</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">地图与LBS平台部 <span class="tag tk">关键基础能力</span></div><div class="ds">定位 · 上下车点 · 围栏 · POI</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">LBS产品经理</div><ul><li>负责地图选点、上下车点推荐、路线可解释性的产品规划</li><li>联动乘客端与司机端优化定位交互，降低误定位导致的取消率</li><li>支撑Pax App 2.0上车点体验重构与聚合渠道一致性</li></ul></div>
+            <div class="pos"><div class="pt">定位与轨迹工程师</div><ul><li>建设多源定位能力（GPS/北斗/基站/Wi-Fi融合）并持续提升精度</li><li>治理定位漂移、弱网回传与轨迹缺失问题，保障关键链路稳定</li><li>输出城市级定位质量看板（精度、漂移率、轨迹完整率）</li></ul></div>
+            <div class="pos"><div class="pt">地理围栏算法工程师</div><ul><li>构建电子围栏能力（禁停区、管控区、热点区）与动态规则引擎</li><li>支持安全与合规场景下的行程偏离识别、区域运营策略落地</li><li>为智能网格化场站系统提供网格切分与边界策略能力</li></ul></div>
+            <div class="pos"><div class="pt">地图数据 / POI工程师</div><ul><li>维护上车点候选库、POI质量体系与热力数据更新机制</li><li>针对机场、高铁站、商圈等复杂场景建立精细化上车点模型</li><li>支持调度2.0的时空供需分析与运力再平衡策略输入</li></ul></div>
+            <div class="pos"><div class="pt">地图平台工程师（SRE）</div><ul><li>负责地理服务接口稳定性、时延与容量治理，保障高峰可用性</li><li>建立地图服务SLA与异常降级方案，支撑高并发派单链路</li><li>推进地图服务观测与告警体系，缩短线上故障恢复时间</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">技术研发部</div><div class="ds">系统架构 · C端 · 后台工程</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">工程VP / 技术总监</div><ul><li>业务中台架构设计（C端链路、后台服务层、工具平台层）</li><li>推进服务化、配置化与可插拔后台工具的工程演进</li></ul></div>
+            <div class="pos"><div class="pt">后端研发工程师（C端核心链路）</div><ul><li>订单系统、支付系统、推送系统等核心服务开发</li><li>高并发场景性能优化（峰值每秒600单）</li></ul></div>
+            <div class="pos"><div class="pt">后台工具研发工程师</div><ul><li>运营配置台、客服工单系统、合规管控台等内部系统研发</li><li>数据工具平台（指标看板、A/B实验平台、自助分析）后端支撑</li><li>推动内部工具标准化与接口开放，提升各业务线自助运营能力</li></ul></div>
+            <div class="pos"><div class="pt">前端 / 移动端工程师</div><ul><li>iOS/Android乘客端、司机端App开发维护</li><li>H5、小程序轻量入口及内部后台前端建设</li></ul></div>
+            <div class="pos"><div class="pt">测试 / QA工程师</div><ul><li>C端核心链路（支付、派单）与后台工具自动化测试覆盖</li><li>灰度发布质量门禁及内部系统上线验证管理</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">数据分析部</div><div class="ds">BI · 指标体系 · 决策支持</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">战略分析与决策支持负责人</div><ul><li>全平台OKR拆解与过程追踪</li><li>各产品线定价和补贴优化支持</li></ul></div>
+            <div class="pos"><div class="pt">业务数据分析师</div><ul><li>维护宏观/乘客/司机三大主题指标体系</li><li>城市维度、商圈维度、渠道维度多维分析</li></ul></div>
+            <div class="pos"><div class="pt">数仓工程师 / 数据产品经理</div><ul><li>指标体系生产、运维及质量管控</li><li>BI报表、可视化看板开发与维护</li></ul></div>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 体验与客服 -->
+    <div class="func-card fc" onclick="this.classList.toggle('open')">
+      <div class="fh"><div class="fbar"></div><div class="fico">💬</div><div class="flbl">体验与客服</div><div class="fcnt">4 个部门</div><button class="ftog">+</button></div>
+      <div class="fb">
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">体验服务平台（ESE）</div><div class="ds">跨线体验 · 服务质量基准</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">首席体验官（CXO）/ ESE平台负责人</div><ul><li>横向独立于业务线，对全平台司乘体验NPS负责</li><li>重构客服体系的制度设计与流程优化</li></ul></div>
+            <div class="pos"><div class="pt">体验设计师（UX Research）</div><ul><li>司乘全链路体验地图绘制与痛点识别</li><li>体验指标（NPS、CSAT）监控与归因</li></ul></div>
+            <div class="pos"><div class="pt">服务标准经理</div><ul><li>司机服务规范、着装、车内环境标准制定</li><li>神秘顾客体系运营</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">客服中心 </div><div class="ds">人工 + 智能客服</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">客服中心总监</div><ul><li>客服整体SLA（响应时长、解决率）目标管理</li><li>智能机器人与人工客服配比策略</li></ul></div>
+            <div class="pos"><div class="pt">智能客服产品经理</div><ul><li>聊天机器人意图识别准确率优化</li><li>高频标准化问题自动化处理率提升</li><li>人机协同转接流程设计</li></ul></div>
+            <div class="pos"><div class="pt">人工客服专员 / 组长</div><ul><li>处理机器人无法解决的复杂/敏感投诉</li><li>司乘纠纷、赔偿审核、差评申诉</li><li>12345政府热线投诉的内部处理与回复</li></ul></div>
+            <div class="pos"><div class="pt">客诉数据分析师</div><ul><li>投诉分类统计、热点归因（价格/体验/安全）</li><li>将高频客诉转化为产品/运营改进需求</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">安全应急部</div><div class="ds">事件响应 · 应急处置</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">首席出行安全官（CSO）</div><ul><li>集团安委会执行负责人，安全事件最终授权者</li><li>推进全平台安全整改，接受政府及公众监督</li></ul></div>
+            <div class="pos"><div class="pt">应急响应经理</div><ul><li>7×24小时安全事件值守与响应</li><li>重大事件分级处置（警情上报、现场协调）</li><li>与警方、急救等外部机构快速对接</li></ul></div>
+            <div class="pos"><div class="pt">安全运营分析师</div><ul><li>安全事件数据统计、趋势预警</li><li>高风险订单识别模型的运营支持</li></ul></div>
+          </div></div>
+        </div>
+
+        <div class="dept" onclick="event.stopPropagation();this.classList.toggle('open')">
+          <div class="dh"><div class="dn">安全体验部</div><div class="ds">安全产品 · 合规</div><div class="da">›</div></div>
+          <div class="db"><div class="pos-list">
+            <div class="pos"><div class="pt">安全产品经理</div><ul><li>行程录音录像、紧急呼叫、分享行程等安全功能产品化</li><li>安全功能使用率及有效性评估</li></ul></div>
+            <div class="pos"><div class="pt">业务安全工程师</div><ul><li>高风险订单实时识别（异常绕路、行程偏离）</li><li>防刷单、防作弊规则引擎</li></ul></div>
+            <div class="pos"><div class="pt">合规与政府事务专员</div><ul><li>跟进各地网约车监管政策变化，推动产品/运营侧落地</li><li>定期向交通运输部监管平台上报数据</li></ul></div>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /func-grid -->
+</div><!-- /main -->
+
+<div class="footer">基于公开内部信、行业报道及业务分析整理 · 仅供参考 · 实际架构可能随业务调整变化</div>
+
+<script>
+  function toggleTheme() {
+    const dark = document.body.classList.toggle('dark');
+    document.querySelector('#themeBtn .ico').textContent = dark ? '☀️' : '🌙';
+    document.getElementById('themeTxt').textContent = dark ? '白天模式' : '夜间模式';
+  }
+</script>
+</body>
+</html>

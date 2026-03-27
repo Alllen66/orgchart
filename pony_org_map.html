@@ -1,0 +1,1797 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pony.ai Robotaxi 业务组招聘组织画像</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07080c;
+      --bg-soft: #0b0d14;
+      --topbar-bg: rgba(7, 8, 12, 0.96);
+      --panel: #0d1018;
+      --panel-soft: #111523;
+      --panel-alt: #090c14;
+      --card: #0b0e17;
+      --ink: #edf2ff;
+      --muted: #8e97b3;
+      --line: #242a40;
+      --line-soft: #1b2134;
+      --teal: #5de0c8;
+      --teal-soft: rgba(45, 212, 191, 0.10);
+      --blue: #7ab8ff;
+      --blue-soft: rgba(79, 156, 249, 0.12);
+      --amber: #f6c453;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --rose: #fb9b95;
+      --rose-soft: rgba(249, 112, 102, 0.12);
+      --shadow: 0 18px 54px rgba(0, 0, 0, 0.30);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --font: "DM Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --display: "Syne", "DM Sans", sans-serif;
+    }
+
+    body.light {
+      --bg: #f4f5f9;
+      --bg-soft: #edf0f7;
+      --topbar-bg: rgba(244, 245, 249, 0.96);
+      --panel: #ffffff;
+      --panel-soft: #eef1f8;
+      --panel-alt: #f6f8fc;
+      --card: #eef2f8;
+      --ink: #101522;
+      --muted: #667089;
+      --line: #d4d9e7;
+      --line-soft: #dce1ec;
+      --teal: #0f9b86;
+      --teal-soft: rgba(15, 155, 134, 0.10);
+      --blue: #2f7ce0;
+      --blue-soft: rgba(47, 124, 224, 0.10);
+      --amber: #b78712;
+      --amber-soft: rgba(183, 135, 18, 0.10);
+      --rose: #dc6058;
+      --rose-soft: rgba(220, 96, 88, 0.10);
+      --shadow: 0 20px 40px rgba(24, 32, 56, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(79, 156, 249, 0.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(249, 112, 102, 0.10), transparent 24%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+      min-height: 100vh;
+      transition: background .25s ease, color .25s ease;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 0 rgba(79, 156, 249, 0.35);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.82); opacity: 0.55; }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat-pill,
+    .nav-link,
+    .theme-btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel-soft);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 6px 12px;
+      transition: all .2s ease;
+    }
+
+    .stat-pill span {
+      color: var(--ink);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-link:hover,
+    .theme-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .page {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 34px 22px 88px;
+    }
+
+    .hero,
+    .section-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 34px 34px 30px;
+      overflow: hidden;
+      position: relative;
+      text-align: center;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto auto -120px -120px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 156, 249, 0.20), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      max-width: 980px;
+      margin-inline: auto;
+    }
+
+    .subtitle {
+      max-width: 920px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-inline: auto;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .summary-card {
+      padding: 18px 18px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      text-align: left;
+    }
+
+    .summary-card strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .summary-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .section {
+      margin-top: 24px;
+    }
+
+    .section-card {
+      padding: 26px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 860px;
+    }
+
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .org-column {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 18px;
+      background: var(--panel-soft);
+    }
+
+    .org-column.product {
+      background: linear-gradient(180deg, rgba(79, 156, 249, 0.08), var(--panel-soft));
+    }
+
+    .org-column.ops {
+      background: linear-gradient(180deg, rgba(45, 212, 191, 0.08), var(--panel-soft));
+    }
+
+    .org-column.market {
+      background: linear-gradient(180deg, rgba(249, 112, 102, 0.08), var(--panel-soft));
+    }
+
+    .org-column h3 {
+      margin: 0 0 8px;
+      font-family: var(--display);
+      font-size: 18px;
+    }
+
+    .org-column p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .node-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .node {
+      padding: 12px 12px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+
+    .node strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .node span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .callout {
+      margin-top: 14px;
+      padding: 14px 15px;
+      border-radius: 12px;
+      border: 1px dashed var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .signal-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .signal {
+      padding: 12px 12px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    .signal strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .signal span {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tree-wrap {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tree-canvas {
+      min-width: 1140px;
+    }
+
+    .tree-root {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tree-root-node {
+      background: linear-gradient(135deg, rgba(79, 156, 249, 0.16) 0%, rgba(20, 25, 38, 0.9) 100%);
+      border: 1.5px solid rgba(79, 156, 249, 0.28);
+      border-radius: 14px;
+      padding: 14px 38px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(79, 156, 249, 0.08);
+    }
+
+    body.light .tree-root-node {
+      background: linear-gradient(135deg, rgba(47, 124, 224, 0.12) 0%, rgba(255, 255, 255, 0.96) 100%);
+      border-color: rgba(47, 124, 224, 0.24);
+      box-shadow: 0 20px 36px rgba(24, 32, 56, 0.08);
+    }
+
+    .tree-root-node .rl {
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .tree-root-node .rs {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--blue);
+    }
+
+    .tree-trunk {
+      width: 1.5px;
+      height: 28px;
+      background: #2a3050;
+      margin: 0 auto;
+    }
+
+    body.light .tree-trunk {
+      background: #b7c1d6;
+    }
+
+    .pillars {
+      display: flex;
+      align-items: flex-start;
+      position: relative;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .h-line {
+      position: absolute;
+      top: 0;
+      left: 16.66%;
+      right: 16.66%;
+      height: 1.5px;
+      background: #2a3050;
+    }
+
+    body.light .h-line {
+      background: #b7c1d6;
+    }
+
+    .pillar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .p-trunk {
+      width: 1.5px;
+      height: 24px;
+      background: #2a3050;
+    }
+
+    body.light .p-trunk {
+      background: #b7c1d6;
+    }
+
+    .p-head {
+      width: calc(100% - 24px);
+      border-radius: 12px;
+      padding: 11px 16px;
+      text-align: center;
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+    }
+
+    .p-title {
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .p-sub {
+      margin-top: 3px;
+      font-size: 11px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      opacity: .76;
+    }
+
+    .p-product {
+      background: rgba(79, 156, 249, 0.08);
+      border-color: rgba(79, 156, 249, 0.20);
+    }
+
+    .p-product .p-title,
+    .p-product .p-sub {
+      color: var(--blue);
+    }
+
+    .p-ops {
+      background: rgba(45, 212, 191, 0.08);
+      border-color: rgba(45, 212, 191, 0.20);
+    }
+
+    .p-ops .p-title,
+    .p-ops .p-sub {
+      color: var(--teal);
+    }
+
+    .p-market {
+      background: rgba(249, 112, 102, 0.08);
+      border-color: rgba(249, 112, 102, 0.20);
+    }
+
+    .p-market .p-title,
+    .p-market .p-sub {
+      color: var(--rose);
+    }
+
+    .branch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 0 10px;
+    }
+
+    .b-trunk {
+      width: 1.5px;
+      height: 18px;
+      background: #222640;
+    }
+
+    body.light .b-trunk {
+      background: #c6cfdf;
+    }
+
+    .db {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+      background: var(--panel-alt);
+      transition: border-color .15s ease;
+    }
+
+    .db:hover {
+      border-color: #343860;
+    }
+
+    .dh {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      background: var(--panel-soft);
+      user-select: none;
+    }
+
+    .dd {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dd.product {
+      background: var(--blue);
+    }
+
+    .dd.ops {
+      background: var(--teal);
+    }
+
+    .dd.market {
+      background: var(--rose);
+    }
+
+    .dn {
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .dbg {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .da,
+    .je {
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform .18s ease;
+    }
+
+    .db.open .da,
+    .ji.open .je {
+      transform: rotate(180deg);
+    }
+
+    .jl {
+      display: none;
+      background: var(--panel-alt);
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .db.open .jl {
+      display: block;
+    }
+
+    .ji {
+      border-bottom: 1px solid var(--line-soft);
+      cursor: pointer;
+    }
+
+    .ji:last-child {
+      border-bottom: none;
+    }
+
+    .jih {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+    }
+
+    .jit {
+      flex: 1;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .jiloc {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .jd {
+      display: none;
+      padding: 0 12px 13px 22px;
+      background: var(--card);
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .ji.open .jd {
+      display: block;
+    }
+
+    .jdl {
+      margin: 10px 0 5px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+    }
+
+    .jdi {
+      margin-bottom: 2px;
+      padding-left: 10px;
+      border-left: 2px solid var(--line);
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .jdul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .jdul li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .jdul li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .jd-actions {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .jdbadge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(93, 224, 200, 0.08);
+      color: var(--teal);
+      font-size: 11px;
+    }
+
+    .tree-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+      font-size: 11px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+
+    .tree-link:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: var(--panel-soft);
+      color: var(--muted);
+      font: inherit;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+
+    .pill.active {
+      color: var(--ink);
+      background: var(--blue-soft);
+      border-color: rgba(79, 156, 249, 0.34);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .role-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel-soft);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      transition: border-color .16s ease, transform .16s ease;
+    }
+
+    .role-card:hover {
+      border-color: #384161;
+      transform: translateY(-1px);
+    }
+
+    .role-head {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+    }
+
+    .tag.product {
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-color: rgba(79, 156, 249, 0.24);
+    }
+
+    .tag.ops {
+      color: var(--teal);
+      background: var(--teal-soft);
+      border-color: rgba(45, 212, 191, 0.24);
+    }
+
+    .tag.market {
+      color: var(--rose);
+      background: var(--rose-soft);
+      border-color: rgba(249, 112, 102, 0.24);
+    }
+
+    .role-head h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .role-head p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .role-body {
+      padding: 16px 18px 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .cluster-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    ul.clean {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    ul.clean li {
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.65;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    ul.clean li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    .source-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line-soft);
+      margin-top: 6px;
+    }
+
+    .source-row a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .source-row a:hover {
+      text-decoration: underline;
+    }
+
+    details {
+      border-top: 1px dashed var(--line-soft);
+      padding-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .raw {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .method {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+
+    .method-block {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--panel-soft);
+    }
+
+    .method-block h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+    }
+
+    .method-block p,
+    .method-block li {
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .source-links {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .source-links a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--card);
+    }
+
+    .footnote {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .legend {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      z-index: 80;
+      box-shadow: var(--shadow);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-dot.product { background: var(--blue); }
+    .legend-dot.ops { background: var(--teal); }
+    .legend-dot.market { background: var(--rose); }
+
+    @media (max-width: 1100px) {
+      .topbar {
+        padding: 14px 18px;
+      }
+
+      .topbar-right {
+        justify-content: flex-start;
+      }
+
+      .summary-grid,
+      .org-grid,
+      .signal-strip,
+      .role-grid,
+      .method {
+        grid-template-columns: 1fr;
+      }
+
+      .legend {
+        position: static;
+        margin: 20px 22px 0;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 22px 14px 60px;
+      }
+
+      .section-card,
+      .hero {
+        padding: 18px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>Pony.ai Robotaxi Org View</div>
+    <div class="topbar-right">
+      <div class="stat-pill"><span>17</span> 关键岗位</div>
+      <div class="stat-pill"><span>3</span> 职能主线</div>
+      <div class="stat-pill"><span>官网</span> 招聘信号反推</div>
+      <div class="hint">▸ 点击子方向 / 岗位展开详情</div>
+      <a class="nav-link" href="./index.html">← 首页</a>
+      <button class="theme-btn" id="themeBtn" type="button">
+        <span id="themeIcon">☀</span>
+        <span id="themeLabel">日间模式</span>
+      </button>
+    </div>
+  </div>
+  <div class="page">
+    <header class="hero">
+      <p class="eyebrow">Official Recruiting Inference · 2026-03-27</p>
+      <h1>Pony.ai Robotaxi 业务组招聘组织画像</h1>
+      <p class="subtitle">
+        这份页面不是按公司通讯录画组织架构，而是基于小马智行官方招聘站当前公开岗位，
+        从 JD 的职责边界、协作对象、目标指标与地域分布，反推出 Robotaxi 业务组在
+        <strong>产品 / 运营 / 市场与外部事务</strong> 三条线上当前最清晰的组织切片。
+      </p>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <strong>3 条</strong>
+          <span>当前最清晰可见的主线：产品、运营、市场/外部事务</span>
+        </div>
+        <div class="summary-card">
+          <strong>17 个</strong>
+          <span>本页选入的关键岗位，均来自官方招聘站公开 JD</span>
+        </div>
+        <div class="summary-card">
+          <strong>广州 / 北京</strong>
+          <span>岗位最密集的两大站点，深圳承接媒介与车辆运营，海外运营由广州 base 延伸</span>
+        </div>
+        <div class="summary-card">
+          <strong>强运营耦合</strong>
+          <span>Robotaxi 产品岗位普遍直接对接运营、市场、合作方和研发团队</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>组织推断图</h2>
+            <p>
+              下面是从公开招聘岗位反推出来的 Robotaxi 业务组织骨架。带有“对外合作”
+              “政府事务” “国际媒介”的分支，说明当前公开岗位里，市场侧更偏
+              <strong>PR / 政务 / 商业化接口</strong>，而不是传统意义上的大规模品牌投放团队。
+            </p>
+          </div>
+        </div>
+
+        <div class="org-grid">
+          <article class="org-column product">
+            <h3>产品线</h3>
+            <p>不只是用户增长和交易产品，也已经延伸到车内体验、语音交互和运营基础设施产品。</p>
+            <div class="node-list">
+              <div class="node">
+                <strong>增长产品</strong>
+                <span>拉新、激活、留存、会员、忠诚度体系、平台合作增长。</span>
+              </div>
+              <div class="node">
+                <strong>交易与体验产品</strong>
+                <span>下单转化、行前到行后的全旅程体验、复购和满意度。</span>
+              </div>
+              <div class="node">
+                <strong>座舱与 HMI 产品</strong>
+                <span>Robotaxi 座舱交互、HMI 规划、车内体验指标与量产落地。</span>
+              </div>
+              <div class="node">
+                <strong>语音与多模态产品</strong>
+                <span>AI chat、语音控制、车内反馈与紧急求助等语音交互能力。</span>
+              </div>
+              <div class="node">
+                <strong>资产运营系统产品</strong>
+                <span>车辆资产档案、维保工单、可用率看板和运营系统对接。</span>
+              </div>
+              <div class="node">
+                <strong>车辆产品规划</strong>
+                <span>下一代 Robotaxi 车型定义，连接商业运营、乘客体验与技术实现。</span>
+              </div>
+              <div class="node">
+                <strong>对外合作产品/方案</strong>
+                <span>外部平台定制需求、售前解决方案、跨团队产品落地。</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="org-column ops">
+            <h3>运营线</h3>
+            <p>可见分支最全，说明 Robotaxi 当前是明显的“重运营”业务。</p>
+            <div class="node-list">
+              <div class="node">
+                <strong>用户运营</strong>
+                <span>生命周期运营、会员体系、场景人群运营、需求洞察。</span>
+              </div>
+              <div class="node">
+                <strong>供需与城市策略</strong>
+                <span>车辆时空调度、外部平台竞价、开城范围与投放规划。</span>
+              </div>
+              <div class="node">
+                <strong>车辆 / 车队运营</strong>
+                <span>车队落地、资源协调、维保、安全、成本与效率。</span>
+              </div>
+              <div class="node">
+                <strong>项目交付运营</strong>
+                <span>合作方对接、跨团队推进、从 0 到 1 上线、问题闭环。</span>
+              </div>
+              <div class="node">
+                <strong>远程安全与运营质量</strong>
+                <span>RO 团队、SOP、质检体系、运营质量度量和工具化。</span>
+              </div>
+              <div class="node">
+                <strong>海外现场运营</strong>
+                <span>已出现驻迪拜车队运营经理，说明海外运营条线已在搭建。</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="org-column market">
+            <h3>市场 / 外部事务线</h3>
+            <p>当前公开岗位更偏外部传播、政务关系和商业化接口，而非大规模消费者营销。</p>
+            <div class="node-list">
+              <div class="node">
+                <strong>国际媒介 / 全球 PR</strong>
+                <span>国际媒体关系、海外社媒、展会演示、品牌内容转译。</span>
+              </div>
+              <div class="node">
+                <strong>政府事务</strong>
+                <span>资质申请、许可报送、政务接待、监管协同。</span>
+              </div>
+              <div class="node">
+                <strong>外部合作接口</strong>
+                <span>和 TNC 平台、主机厂、政府机构的落地协作角色非常活跃。</span>
+              </div>
+            </div>
+            <div class="callout">
+              结论：截至 2026-03-27 的官方公开招聘中，没有看到大量“品牌投放、活动营销、用户获客投放”
+              这类传统市场岗独立成线；更显性的，是媒介、公关、政府事务和对外合作。
+            </div>
+          </article>
+        </div>
+
+        <div class="signal-strip">
+          <div class="signal">
+            <strong>45</strong>
+            <span>“产品”关键词命中量</span>
+          </div>
+          <div class="signal">
+            <strong>41</strong>
+            <span>“运营”关键词命中量</span>
+          </div>
+          <div class="signal">
+            <strong>12</strong>
+            <span>“市场”关键词命中量</span>
+          </div>
+          <div class="signal">
+            <strong>4</strong>
+            <span>“品牌”关键词命中量</span>
+          </div>
+          <div class="signal">
+            <strong>18</strong>
+            <span>“Robotaxi”关键词命中量</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>关键岗位明细</h2>
+            <p>
+              这里选的是最能说明组织职责边界的岗位，不是所有搜索结果。按三大主线展开后，你可以继续按子方向查看具体岗位与 JD 摘要。
+            </p>
+          </div>
+        </div>
+        <div class="tree-wrap">
+          <div class="tree-canvas" id="tree-view"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>方法与边界</h2>
+            <p>
+              为了避免只靠搜索引擎缓存，我使用了小马智行官方招聘站的公开接口与详情页直链。
+              这意味着页面里的岗位和结构判断都来自官方源，但“组织架构”本身仍然是
+              <strong>从招聘信号反推</strong>，不是公司内部正式 org chart。
+            </p>
+          </div>
+        </div>
+
+        <div class="method">
+          <div class="method-block">
+            <h3>推断方法</h3>
+            <ul class="clean">
+              <li>先用官方招聘站关键词检索：产品、运营、市场、品牌、增长、交易、Robotaxi。</li>
+              <li>再抓取关键岗位详情，统一比对其职责、协作对象、要求和城市分布。</li>
+              <li>最后按职责耦合关系归入三条主线：产品、运营、市场/外部事务。</li>
+              <li>关键词命中数只代表搜索结果规模，不代表团队 headcount，也不代表岗位优先级绝对值。</li>
+            </ul>
+          </div>
+
+          <div class="method-block">
+            <h3>源站入口</h3>
+            <div class="source-links">
+              <a href="https://ponyai.jobs.feishu.cn/ponyai" target="_blank" rel="noreferrer">
+                小马智行官方社招站
+              </a>
+              <a href="https://careers.pony.ai/" target="_blank" rel="noreferrer">
+                Pony.ai Careers 官网
+              </a>
+            </div>
+            <p class="footnote">
+              截点时间：2026-03-27。若你后续要做汇报版，我建议下一步把这页再压成
+              “面向管理层的 1 页结论版”和“面向招聘/组织设计的岗位拆解版”两份。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot product"></span>产品线</div>
+    <div class="legend-item"><span class="legend-dot ops"></span>运营线</div>
+    <div class="legend-item"><span class="legend-dot market"></span>市场 / 外部事务线</div>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById("themeBtn");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function syncThemeUi() {
+      const isLight = document.body.classList.contains("light");
+      themeIcon.textContent = isLight ? "☾" : "☀";
+      themeLabel.textContent = isLight ? "夜间模式" : "日间模式";
+    }
+
+    function applyTheme(theme) {
+      document.body.classList.toggle("light", theme === "light");
+      syncThemeUi();
+      try {
+        localStorage.setItem("robotaxi-org-theme", theme);
+      } catch (error) {
+      }
+    }
+
+    try {
+      const savedTheme = localStorage.getItem("robotaxi-org-theme");
+      if (savedTheme === "light") {
+        document.body.classList.add("light");
+      }
+    } catch (error) {
+    }
+    syncThemeUi();
+    themeBtn.addEventListener("click", () => {
+      const nextTheme = document.body.classList.contains("light") ? "dark" : "light";
+      applyTheme(nextTheme);
+    });
+
+    const roles = [
+      {
+        track: "product",
+        lane: "增长产品",
+        title: "增长及用户运营产品经理",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7590000299630020906/detail",
+        why: "这是最直接的经营型产品岗，说明 Robotaxi 产品线里存在专门对增长、留存、会员和运营体系负责的岗位。",
+        responsibilities: [
+          "负责自有端与三方平台的全链路增长模型，包括拉新、激活、留存、变现、推荐。",
+          "推动裂变、投放优化、平台合作等增长方案产品化。",
+          "把 RFM 分层、忠诚度体系和运营活动沉淀为可复用的产品能力。"
+        ],
+        requirements: [
+          "3 年以上增长或用户运营产品经验。",
+          "优先来自出行、本地生活、OTA、电商平台。",
+          "强调 AARRR、数据分析、实验设计和跨团队推动。"
+        ],
+        raw: "官方 JD 重点：增长模型、转化漏斗、用户分层分群、忠诚度体系、活动产品化。"
+      },
+      {
+        track: "product",
+        lane: "交易与体验产品",
+        title: "高级产品经理（交易与用户体验方向）",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7591379308733778227/detail",
+        why: "这说明 Robotaxi 已经把交易转化与服务体验拆成核心产品模块，而不是附属于运营团队。",
+        responsibilities: [
+          "围绕下单转化率、客单价和复购率设计核心交易路径。",
+          "覆盖行前、行中、行后的全旅程服务体验。",
+          "在 PRD、原型、数据复盘之外，还要求带动运营、市场、设计、研发协同。"
+        ],
+        requirements: [
+          "5 年以上复杂交易平台产品经验。",
+          "偏好出行、OTA、电商、本地生活背景。",
+          "强调系统思考、漏斗分析、用户体验与跨职能领导力。"
+        ],
+        raw: "官方 JD 重点：交易转化与商业价值、全旅程用户体验、跨职能领导力。"
+      },
+      {
+        track: "product",
+        lane: "座舱与 HMI 产品",
+        title: "资深产品经理 - 座舱及HMI方向",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7589495241024047411/detail",
+        why: "这条岗位说明 Robotaxi 产品线已经把车内体验单独拆成高级产品方向，不再只是 App 交易体验。",
+        responsibilities: [
+          "围绕 Robotaxi 出行场景规划 HMI 路线，结合车型阶段和自动驾驶能力定义座舱方案。",
+          "负责 HMI 需求设计与量产落地，持续根据真实乘客反馈优化交互效果。",
+          "与算法、HMI 研发、硬件、测试和 UX/UI 团队协同，建立座舱体验指标体系。"
+        ],
+        requirements: [
+          "8 年以上互联网或汽车座舱产品经验，其中至少 3 年聚焦车载 HMI、数字座舱或自动驾驶产品。",
+          "要求完整主导过至少一款量产车载 HMI 产品，并理解自动驾驶与汽车电子能力边界。",
+          "优先考虑 L4 自动驾驶 HMI、多模态交互、新势力车企和电子电气架构背景。"
+        ],
+        raw: "官方 JD 重点：Robotaxi 座舱规划、量产 HMI 落地、体验指标、跨硬件与算法协同。"
+      },
+      {
+        track: "product",
+        lane: "语音与多模态产品",
+        title: "座舱智能语音产品经理",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7581752180253378843/detail",
+        why: "这说明座舱产品线里又进一步细分出语音与 AI chat 方向，车内多模态交互已是独立岗位。",
+        responsibilities: [
+          "围绕 Robotaxi 场景负责 AI chat、座舱控制与语音反馈等功能的全生命周期管理。",
+          "分析路线、车控、娱乐互动和紧急求助等场景的语音需求，输出 PRD 与用户故事。",
+          "设计多轮对话和意图理解逻辑，制定识别准确率、理解率和满意度等效果指标。"
+        ],
+        requirements: [
+          "3 年以上产品经理经验，至少 1 到 2 年 AI chat 或座舱语音交互相关经历。",
+          "要求理解智能语音技术原理和大模型在对话系统中的应用。",
+          "强调用户洞察、原型设计、需求拆解和跨部门推进能力。"
+        ],
+        raw: "官方 JD 重点：Robotaxi 语音交互、AI chat、多轮对话设计、语音效果指标持续优化。"
+      },
+      {
+        track: "product",
+        lane: "资产运营系统产品",
+        title: "资深产品经理 - 车辆资产管理系统（自动驾驶）",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7590000302418364735/detail",
+        why: "这条岗位把运营底座产品化做得很明确，说明产品线已经深入车辆资产、维保和成本合规等运营基础设施。",
+        responsibilities: [
+          "负责自动驾驶车辆资产管理系统的愿景、路线图和迭代策略，定义全生命周期管理流程。",
+          "设计资产数字化、健康与维保、成本与合规、运营效率对接等子产品方向。",
+          "建设车辆可用率、上线率等核心看板，并打通调度系统与远程驾驶系统的数据接口。"
+        ],
+        requirements: [
+          "5 年以上 B 端或企业级 SaaS 产品经验，优先出行、物流、车队管理、物联网或 MES 背景。",
+          "要求完整做过资产管理、设备管理或供应链管理产品，理解 Fleet Management 核心逻辑。",
+          "强调复杂流程抽象、数据分析、跨部门协同和自动驾驶运营平台经验。"
+        ],
+        raw: "官方 JD 重点：车辆资产全生命周期、维保工单、运营对接、可用率与成本合规看板。"
+      },
+      {
+        track: "product",
+        lane: "车辆产品规划",
+        title: "Robotaxi车辆产品规划",
+        city: "北京",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7584742599513770282/detail",
+        why: "这条岗位把车型定义明确放到 Robotaxi 业务里，说明产品线不仅做 C 端体验，也在做整车产品规划。",
+        responsibilities: [
+          "从商业运营、乘客体验和技术实现三维视角定义下一代 Robotaxi 车型。",
+          "与 OEM、研发、运营紧密协同，打造车型产品型谱。"
+        ],
+        requirements: [
+          "8 年以上经验。",
+          "整车厂车型定义 / 自动驾驶系统集成 / 商业化模块背景优先。",
+          "要求至少参与过 0 到 1 的创新整车或复杂系统定义。"
+        ],
+        raw: "官方 JD 重点：车型定义不是孤立硬件工作，而是商业、体验、技术联合建模。"
+      },
+      {
+        track: "product",
+        lane: "对外合作产品 / 解决方案",
+        title: "产品总监（对外合作）",
+        city: "北京",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7576554384591685939/detail",
+        why: "这个岗位证明 Robotaxi 已经有一层偏售前方案 + 客制化产品的对外合作产品组织。",
+        responsibilities: [
+          "理解合作方业务诉求，制定 Robotaxi 对外解决方案。",
+          "把外部合理需求抽象为内部可复用的产品设计。",
+          "承担从方案到落地的全流程项目管理。"
+        ],
+        requirements: [
+          "能管理客户预期，并做需求采纳/拒绝判断。",
+          "要求较强技术理解和 ROI 判断能力。",
+          "英语可作为工作语言，支持海外项目。"
+        ],
+        raw: "官方 JD 重点：兼具售前解决方案、需求管理、产品抽象和项目落地。"
+      },
+      {
+        track: "ops",
+        lane: "用户运营",
+        title: "高级Robotaxi用户运营",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7490487929212455219/detail",
+        why: "说明运营线里有独立的用户运营岗，而不是完全被增长产品吸收。",
+        responsibilities: [
+          "搭建用户生命周期运营体系，覆盖拉新、激活、留存。",
+          "建设会员体系，用等级、权益、积分、任务等方法提升体验。",
+          "基于数据洞察识别 Robotaxi 优势场景人群。"
+        ],
+        requirements: [
+          "3 年以上运营经验。",
+          "偏好出行平台用户运营背景。",
+          "强调数据能力、同理心和跨地区协同。"
+        ],
+        raw: "官方 JD 重点：生命周期运营、会员体系、场景人群运营、体验优化。"
+      },
+      {
+        track: "ops",
+        lane: "供需与城市策略",
+        title: "Robotaxi供需策略专家",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7591814958515620123/detail",
+        why: "这条岗位把网约车式的供需、调度、竞价和开城规划引入 Robotaxi，说明运营中台能力正在增强。",
+        responsibilities: [
+          "负责 Robotaxi 车辆时空调度和供需匹配效率。",
+          "负责第三方平台的价格、折扣和运力举手策略。",
+          "研究不同城市出行业务，给出开城范围和投放规模建议。"
+        ],
+        requirements: [
+          "3 年以上网约车平台运营经验。",
+          "偏好供需策略背景。",
+          "强调数据能力、规划能力和跨地区协同。"
+        ],
+        raw: "官方 JD 重点：供需匹配、平台竞价、开城规划。"
+      },
+      {
+        track: "ops",
+        lane: "车辆 / 车队运营",
+        title: "Robotaxi车辆运营经理",
+        city: "广州 / 深圳",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7540110820996843795/detail",
+        why: "这是典型的区域车队运营管理岗，说明运营线直接对接车辆资源、调度效率和产品反哺。",
+        responsibilities: [
+          "协调用车需求，监控车辆资源使用情况。",
+          "负责无人驾驶出租车大规模运营体系落地与策略制定。",
+          "在技术团队与运营测试团队之间建立桥梁，并反馈体验问题。"
+        ],
+        requirements: [
+          "3 年以上项目管理经验。",
+          "偏好自动驾驶、机器人或大规模车队调度背景。",
+          "跨团队沟通能力是核心要求。"
+        ],
+        raw: "官方 JD 重点：车队管理、资源协调、产品反哺、跨团队沟通。"
+      },
+      {
+        track: "ops",
+        lane: "项目交付运营",
+        title: "Robotaxi运营项目经理",
+        city: "北京",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7576551915649403182/detail",
+        why: "这说明 Robotaxi 已经把合作方落地和大规模运营上线拆成专门的项目交付岗位。",
+        responsibilities: [
+          "对接 TNC 平台、主机厂、政府机构等合作方。",
+          "协调技术、产品、商务等资源，推动项目从 0 到 1 上线。",
+          "处理开发、路测与运营阶段的问题闭环。"
+        ],
+        requirements: [
+          "3 年以上项目管理经验。",
+          "强跨团队协调与问题解决能力。",
+          "能接受灵活差旅。"
+        ],
+        raw: "官方 JD 重点：外部合作落地、跨部门资源整合、规模化商业化推进。"
+      },
+      {
+        track: "ops",
+        lane: "项目交付运营",
+        title: "Robotaxi项目经理（对外合作）",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7579940383075240243/detail",
+        why: "与北京岗位共同构成对外合作交付线，表明这条线是 Robotaxi 的持续性组织能力，而不是一次性项目。",
+        responsibilities: [
+          "围绕合作项目做需求对接、测试落地和执行推进。",
+          "在技术方案与真实需求场景之间做双向反馈。",
+          "持续复盘并完善研发流程和协作机制。"
+        ],
+        requirements: [
+          "重点大学本科及以上，3 年以上项目管理经验。",
+          "跨团队沟通与抗压能力强。",
+          "适合放在商业化落地区域。"
+        ],
+        raw: "官方 JD 重点：合作项目交付、技术适配、流程复盘。"
+      },
+      {
+        track: "ops",
+        lane: "远程安全运营",
+        title: "RO团队主管",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7602530221351684362/detail",
+        why: "这个岗位让运营线出现了明确的远程安全员管理层，说明大规模运营阶段已经进入重 SOP、重排班、重质检的成熟期。",
+        responsibilities: [
+          "负责百人规模远程安全员团队的管理、排班和梯队建设。",
+          "建立远程监控 SOP、紧急预案与质检体系。",
+          "搭建从入职培训到复训的完整培训体系。"
+        ],
+        requirements: [
+          "至少 3 年管理百人以上团队经验。",
+          "偏好自动驾驶测试运营、呼叫中心或出行平台安全中心背景。",
+          "要求能管理 7x24 轮班模式。"
+        ],
+        raw: "官方 JD 重点：百人团队、SOP、质检、应急、安全培训。"
+      },
+      {
+        track: "ops",
+        lane: "运营质量",
+        title: "运营质量专员",
+        city: "广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7619162584931993865/detail",
+        why: "质量专员岗位表明 Robotaxi 运营已开始把问题处理流程、度量指标和工具平台做成独立机制。",
+        responsibilities: [
+          "监控全无人出行服务运营全流程缺陷并做闭环管理。",
+          "联动研发、产品、运营解决跨区域共性问题。",
+          "建设运营质量度量方法，并推动工具平台开发。"
+        ],
+        requirements: [
+          "2 年以上测试、测开或运营运维经验。",
+          "重视质量意识、问题推动与文档沉淀。",
+          "有 AI 提效落地经验优先。"
+        ],
+        raw: "官方 JD 重点：缺陷监控、运营度量、问题转需求、工具化。"
+      },
+      {
+        track: "ops",
+        lane: "海外车队运营",
+        title: "自动驾驶车队运营经理（驻场迪拜）",
+        city: "驻场迪拜 / base 广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7613222759887276297/detail",
+        why: "这条岗位说明 Robotaxi 运营线已经延伸到海外现场运营，不只是国内区域扩张。",
+        responsibilities: [
+          "全面负责迪拜地区自动驾驶车队日常运营。",
+          "搭建并管理运营团队，统筹安全、维保、成本和合规。",
+          "处理当地罚款、事故、罢工谈判等现场事务。"
+        ],
+        requirements: [
+          "8–10 年 UAE / Dubai 本地车队运营背景。",
+          "熟悉当地 RTA 政策、合规要求和驾驶文化。",
+          "要求多国籍车队管理经验和中英阿沟通能力。"
+        ],
+        raw: "官方 JD 重点：海外现场运营、合规、安全、维保和本地化处置。"
+      },
+      {
+        track: "market",
+        lane: "国际媒介 / 全球 PR",
+        title: "国际媒介经理",
+        city: "深圳 / 广州",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7577623609616009523/detail",
+        why: "当前公开市场岗最明确的一条，说明市场侧优先级偏全球 PR 与国际传播，而不是国内品牌活动投放。",
+        responsibilities: [
+          "管理国际主流媒体、汽车科技媒体及重点海外地区媒体关系。",
+          "策划全球媒体传播计划，支持发布会、采访和展会活动。",
+          "负责海外社媒内容、KOL 协作和品牌曝光。"
+        ],
+        requirements: [
+          "传播、公关、市场等相关背景。",
+          "约 5–8 年经验，最好有境外媒体工作经历。",
+          "中英双语流利，能独立产出英文对外内容。"
+        ],
+        raw: "官方 JD 重点：国际媒体、海外社媒、品牌内容转译、全球 PR 执行。"
+      },
+      {
+        track: "market",
+        lane: "政府事务",
+        title: "政府事务专员 - 亦庄",
+        city: "北京",
+        source: "https://ponyai.jobs.feishu.cn/ponyai/position/7615918072385718538/detail",
+        why: "Robotaxi 商业化高度依赖资质与监管协同，这条岗位说明政务关系是市场/外部事务线的重要一支。",
+        responsibilities: [
+          "负责政府部门及第三方机构对接、领导来访接待。",
+          "推进许可、资质和各类申报报送工作。",
+          "维护政务关系并配合申请资料准备。"
+        ],
+        requirements: [
+          "2 年以上资质或政府事务相关经验。",
+          "强调公文写作、项目管理、执行与抗压。",
+          "需要主动学习新技术和新政策。"
+        ],
+        raw: "官方 JD 重点：许可申报、资质维护、政务接待与监管协同。"
+      }
+    ];
+
+    const treeView = document.getElementById("tree-view");
+    const trackMeta = {
+      product: {
+        label: "Product · 产品",
+        short: "产品",
+        pillarClass: "p-product",
+        dotClass: "product",
+        titleColor: "var(--blue)"
+      },
+      ops: {
+        label: "Operations · 运营",
+        short: "运营",
+        pillarClass: "p-ops",
+        dotClass: "ops",
+        titleColor: "var(--teal)"
+      },
+      market: {
+        label: "Market · 外部事务",
+        short: "市场 / 外部事务",
+        pillarClass: "p-market",
+        dotClass: "market",
+        titleColor: "var(--rose)"
+      }
+    };
+
+    function groupRolesByTrack() {
+      const order = ["product", "ops", "market"];
+      return order.map((track) => {
+        const trackRoles = roles.filter((role) => role.track === track);
+        const laneMap = new Map();
+        trackRoles.forEach((role) => {
+          if (!laneMap.has(role.lane)) {
+            laneMap.set(role.lane, []);
+          }
+          laneMap.get(role.lane).push(role);
+        });
+        const lanes = Array.from(laneMap.entries()).map(([lane, items]) => ({ lane, items }));
+        return { track, roles: trackRoles, lanes };
+      });
+    }
+
+    function renderTree() {
+      const groupedTracks = groupRolesByTrack();
+      treeView.innerHTML = `
+        <div class="tree-root">
+          <div class="tree-root-node">
+            <div class="rl">Robotaxi 业务组</div>
+            <div class="rs">${roles.length} 个关键岗位 · 官方招聘站公开 JD</div>
+          </div>
+          <div class="tree-trunk"></div>
+          <div class="pillars">
+            <div class="h-line"></div>
+            ${groupedTracks.map((group) => {
+              const meta = trackMeta[group.track];
+              return `
+                <div class="pillar">
+                  <div class="p-trunk"></div>
+                  <div class="p-head ${meta.pillarClass}">
+                    <div class="p-title">${meta.label}</div>
+                    <div class="p-sub">${group.lanes.length} 个子方向 · ${group.roles.length} roles</div>
+                  </div>
+                  <div class="branch">
+                    <div class="b-trunk"></div>
+                    ${group.lanes.map((laneGroup, laneIndex) => `
+                      <div class="db${laneIndex === 0 ? " open" : ""}">
+                        <div class="dh">
+                          <div class="dd ${meta.dotClass}"></div>
+                          <span class="dn" style="color:${meta.titleColor}">${laneGroup.lane}</span>
+                          <span class="dbg">${laneGroup.items.length} roles</span>
+                          <span class="da">▾</span>
+                        </div>
+                        <div class="jl">
+                          ${laneGroup.items.map((role) => `
+                            <div class="ji">
+                              <div class="jih">
+                                <span class="jit">${role.title}</span>
+                                <span class="jiloc">${role.city}</span>
+                                <span class="je">▾</span>
+                              </div>
+                              <div class="jd">
+                                <div class="jdl">岗位判断</div>
+                                <p class="jdi">${role.why}</p>
+                                <div class="jdl">核心职责</div>
+                                <ul class="jdul">
+                                  ${role.responsibilities.map((item) => `<li>${item}</li>`).join("")}
+                                </ul>
+                                <div class="jdl">画像要求</div>
+                                <ul class="jdul">
+                                  ${role.requirements.map((item) => `<li>${item}</li>`).join("")}
+                                </ul>
+                                <div class="jdl">官方 JD 摘要</div>
+                                <p class="jdi">${role.raw}</p>
+                                <div class="jd-actions">
+                                  <span class="jdbadge">${meta.short} · ${role.lane}</span>
+                                  <a class="tree-link" href="${role.source}" target="_blank" rel="noreferrer">打开职位详情</a>
+                                </div>
+                              </div>
+                            </div>
+                          `).join("")}
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    treeView.addEventListener("click", (event) => {
+      const jobHead = event.target.closest(".jih");
+      if (jobHead) {
+        jobHead.parentElement.classList.toggle("open");
+        return;
+      }
+
+      const deptHead = event.target.closest(".dh");
+      if (deptHead) {
+        deptHead.parentElement.classList.toggle("open");
+      }
+    });
+
+    renderTree();
+  </script>
+</body>
+</html>

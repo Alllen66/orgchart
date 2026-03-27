@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公司组织架构图网站 | 招聘岗位反推组织架构</title>
+  <meta name="description" content="一个基于公开招聘岗位、职位描述与岗位分布反推公司组织架构的静态网站，统一收纳 Robotaxi 与出行行业公司的组织架构图。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4efe7;
+      --bg-soft: #fbf8f3;
+      --panel: rgba(255, 252, 247, 0.82);
+      --panel-strong: #ffffff;
+      --panel-dark: #1b2331;
+      --ink: #121826;
+      --muted: #5d6678;
+      --line: rgba(18, 24, 38, 0.10);
+      --line-strong: rgba(18, 24, 38, 0.18);
+      --shadow: 0 24px 60px rgba(32, 31, 43, 0.12);
+      --brand: #d55d1f;
+      --blue: #2875dd;
+      --teal: #0f8f83;
+      --rose: #c94d5b;
+      --gold: #8c650c;
+      --hero-ring: rgba(40, 117, 221, 0.14);
+      --success: #166534;
+      --success-bg: rgba(22, 101, 52, 0.10);
+      --chip-bg: rgba(255, 255, 255, 0.72);
+    }
+
+    body.dark {
+      --bg: #0b1017;
+      --bg-soft: #101724;
+      --panel: rgba(16, 23, 36, 0.84);
+      --panel-strong: #151d2a;
+      --panel-dark: #0d1520;
+      --ink: #edf2ff;
+      --muted: #8d99af;
+      --line: rgba(237, 242, 255, 0.08);
+      --line-strong: rgba(237, 242, 255, 0.16);
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.36);
+      --brand: #ff8d4d;
+      --blue: #7ab8ff;
+      --teal: #5de0c8;
+      --rose: #fb9b95;
+      --gold: #f0b84a;
+      --hero-ring: rgba(122, 184, 255, 0.18);
+      --success: #7dd3a2;
+      --success-bg: rgba(125, 211, 162, 0.12);
+      --chip-bg: rgba(21, 29, 42, 0.86);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(213, 93, 31, 0.10), transparent 26%),
+        radial-gradient(circle at top right, rgba(40, 117, 221, 0.12), transparent 22%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+      min-height: 100vh;
+      transition: background .25s ease, color .25s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 22px 72px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      backdrop-filter: blur(16px);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--blue));
+      box-shadow: 0 0 0 8px var(--hero-ring);
+      flex-shrink: 0;
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-copy strong {
+      display: block;
+      font-family: "Syne", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-copy span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill,
+    .theme-btn,
+    .hero-link,
+    .filter-chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--chip-bg);
+      color: var(--muted);
+      font: inherit;
+      transition: all .2s ease;
+    }
+
+    .pill {
+      padding: 7px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .pill span {
+      color: var(--ink);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .theme-btn,
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .theme-btn:hover,
+    .hero-link:hover,
+    .filter-chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.8fr);
+      gap: 20px;
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background:
+        linear-gradient(135deg, rgba(213, 93, 31, 0.08), transparent 42%),
+        linear-gradient(225deg, rgba(40, 117, 221, 0.10), transparent 40%),
+        var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -60px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--hero-ring), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--chip-bg);
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--blue));
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Syne", "Noto Sans SC", sans-serif;
+      font-size: clamp(40px, 7vw, 74px);
+      line-height: 0.94;
+      letter-spacing: -0.05em;
+      max-width: 720px;
+    }
+
+    .hero p {
+      margin: 18px 0 0;
+      max-width: 700px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .hero-link.primary {
+      background: linear-gradient(135deg, var(--brand), #f19f58);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    body.dark .hero-link.primary {
+      color: #111827;
+      background: linear-gradient(135deg, #ffd7a6, #ff9a57);
+    }
+
+    .hero-link.secondary {
+      color: var(--ink);
+    }
+
+    .hero-side {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 14px;
+      align-content: end;
+    }
+
+    .info-card,
+    .section-card {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .info-card {
+      padding: 20px;
+    }
+
+    .info-card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .list-item::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--gold));
+      flex-shrink: 0;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .metric {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .metric strong {
+      display: block;
+      font-family: "Syne", sans-serif;
+      font-size: 34px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 42px 0 16px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: "Syne", "Noto Sans SC", sans-serif;
+      font-size: clamp(24px, 4vw, 36px);
+      letter-spacing: -0.04em;
+    }
+
+    .section-head p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .filter-chip.active {
+      background: linear-gradient(135deg, rgba(40, 117, 221, 0.12), rgba(213, 93, 31, 0.12));
+      color: var(--ink);
+      border-color: transparent;
+    }
+
+    .search {
+      width: min(320px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--panel-strong);
+      outline: none;
+    }
+
+    .search::placeholder {
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 5px;
+      background: var(--accent, linear-gradient(135deg, var(--brand), var(--blue)));
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .badge.status {
+      color: var(--success);
+      background: var(--success-bg);
+      border-color: transparent;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .card .kicker {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card .desc {
+      margin: 16px 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.85;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .meta-block strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .meta-block span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 118px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      transition: all .2s ease;
+    }
+
+    .card-link:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+
+    .card-link.primary {
+      color: #fff;
+      background: var(--accent, linear-gradient(135deg, var(--brand), var(--blue)));
+      border-color: transparent;
+    }
+
+    body.dark .card-link.primary {
+      color: #0b1017;
+    }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: 24px;
+      color: var(--muted);
+      background: var(--panel);
+      margin-top: 18px;
+    }
+
+    .method-grid,
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .method-card,
+    .road-card {
+      padding: 22px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .method-card strong,
+    .road-card strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .method-card p,
+    .road-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .footer {
+      margin-top: 26px;
+      padding: 18px 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 1080px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics,
+      .grid,
+      .method-grid,
+      .roadmap {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        padding: 14px 14px 56px;
+      }
+
+      .topbar,
+      .hero,
+      .toolbar,
+      .metric,
+      .card,
+      .road-card,
+      .info-card {
+        border-radius: 20px;
+      }
+
+      .topbar {
+        position: static;
+        padding: 14px;
+      }
+
+      .metrics,
+      .grid,
+      .method-grid,
+      .roadmap,
+      .meta {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 24px 20px;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .toolbar {
+        padding: 14px;
+      }
+
+      .search {
+        width: 100%;
+      }
+
+      .hero-actions,
+      .card-actions,
+      .filters {
+        width: 100%;
+      }
+
+      .hero-link,
+      .card-link,
+      .filter-chip,
+      .theme-btn {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div class="brand-copy">
+          <strong>Org Chart Atlas</strong>
+          <span>公司组织架构图网站 · 基于公开招聘岗位反推组织架构</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill"><span id="siteCount">0</span> 已上线页面</div>
+        <div class="pill"><span id="companyCount">0</span> 公司样本</div>
+        <button class="theme-btn" id="themeBtn" type="button">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">夜间模式</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Hiring Signals · Org Structure Inference</div>
+        <h1>一个基于招聘岗位反推公司组织架构的网站。</h1>
+        <p>
+          这里收录的不是公司官方通讯录，而是基于公开招聘岗位、JD 职责边界、协作对象、岗位密度与地域分布，
+          对公司当前业务组织进行结构化反推。首页负责统一展示研究样本、方法与入口，每家公司保留独立页面展开具体组织图。
+        </p>
+        <div class="hero-actions">
+          <a class="hero-link primary" href="#collection">查看组织架构图</a>
+          <a class="hero-link secondary" href="#method">查看反推方法</a>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="info-card">
+          <h2>网站定位</h2>
+          <p>这是一个研究型组织架构图网站。核心价值不只是“展示页面”，而是把招聘市场里分散的岗位信号，整理成可阅读、可比较的公司组织结构切片。</p>
+          <div class="list">
+            <div class="list-item">以公开岗位和 JD 为主信号，反推部门、主线和职责边界</div>
+            <div class="list-item">统一收纳不同公司的组织架构图，方便横向比较</div>
+            <div class="list-item">纯静态 HTML，适合长期维护并持续扩充公司样本</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="metrics">
+      <div class="metric">
+        <strong id="metricCompanies">0</strong>
+        <span>公司样本</span>
+      </div>
+      <div class="metric">
+        <strong id="metricPages">0</strong>
+        <span>已上线页面</span>
+      </div>
+      <div class="metric">
+        <strong id="metricRoles">0</strong>
+        <span>累计岗位样本</span>
+      </div>
+      <div class="metric">
+        <strong id="metricTracks">0</strong>
+        <span>组织主线</span>
+      </div>
+    </div>
+
+    <section id="method">
+      <div class="section-head">
+        <div>
+          <h2>反推方法</h2>
+          <p>首页先说明方法，再进入具体公司页面，这样站点的研究逻辑会更完整。</p>
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-card">
+          <strong>1. 收集公开岗位</strong>
+          <p>以公司招聘官网、公开职位列表和 JD 文本为样本源，优先关注业务线负责人、核心运营岗、产品岗和外部事务岗。</p>
+        </div>
+        <div class="method-card">
+          <strong>2. 识别组织边界</strong>
+          <p>从岗位职责、协作对象、目标指标、汇报线索、地点分布与岗位密度中，识别可能存在的一级板块、二级团队和职责切面。</p>
+        </div>
+        <div class="method-card">
+          <strong>3. 输出结构化图谱</strong>
+          <p>将零散岗位信号整理成可视化组织架构图，并保留“基于招聘反推”的研究属性，避免误读为官方组织通讯录。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="collection">
+      <div class="section-head">
+        <div>
+          <h2>公司组织架构图</h2>
+          <p>按公司、区域和研究方法筛选，进入每家公司对应的组织架构图页面。</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters" id="filters"></div>
+        <input class="search" id="searchInput" type="search" placeholder="搜索公司、岗位线索、研究方法或区域">
+      </div>
+
+      <div class="grid" id="cardsGrid"></div>
+      <div class="empty" id="emptyState" hidden>当前筛选条件下还没有匹配页面，可以清空搜索词或切换筛选标签。</div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>扩展方向</h2>
+          <p>后续继续增加公司时，首页依然保持“研究入口页”的结构，不会退化成简单列表。</p>
+        </div>
+      </div>
+
+      <div class="roadmap">
+        <div class="road-card">
+          <strong>更多公司样本</strong>
+          <p>继续增加 Zoox、Cruise、文远知行、萝卜快跑等页面时，只需补充独立 HTML 和首页配置即可纳入站点。</p>
+        </div>
+        <div class="road-card">
+          <strong>专题研究合集</strong>
+          <p>可以增加“Robotaxi 运营体系”“自动驾驶外部事务组织”“中美公司组织对比”等专题页，让网站从单页集合升级为研究库。</p>
+        </div>
+        <div class="road-card">
+          <strong>时间序列更新</strong>
+          <p>同一家公司的组织图未来可以按季度或版本持续更新，用招聘岗位变化来观察组织调整趋势。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      基于纯静态 HTML 构建 · 默认入口文件为 <code>index.html</code> · 适合部署到 GitHub Pages · 所有组织图均为基于公开招聘信号的研究性反推
+    </div>
+  </div>
+
+  <script>
+    const pages = [
+      {
+        company: "Pony.ai",
+        title: "Robotaxi 业务组招聘组织画像",
+        file: "./pony_org_map.html",
+        method: "招聘岗位反推",
+        region: "中美业务",
+        status: "已上线",
+        pages: 1,
+        tracks: 3,
+        roles: 17,
+        keywords: ["robotaxi", "招聘", "岗位", "产品", "运营", "市场"],
+        desc: "基于 Pony.ai 官方招聘站公开 JD，按岗位职责、协作边界和地域分布反推出 Robotaxi 业务组的组织切片。",
+        accent: "linear-gradient(135deg, #5de0c8, #2875dd)"
+      },
+      {
+        company: "Waymo",
+        title: "非技术类部门架构图",
+        file: "./waymo-org-chart_2.html",
+        method: "招聘岗位反推",
+        region: "美国 / 日本",
+        status: "已上线",
+        pages: 1,
+        tracks: 4,
+        roles: 62,
+        keywords: ["waymo", "policy", "operations", "marketing", "insurance"],
+        desc: "以公开招聘职位为样本，反推 Waymo 产品、运营、市场、公关、政策与保险等非技术板块的组织结构。",
+        accent: "linear-gradient(135deg, #2875dd, #7ab8ff)"
+      },
+      {
+        company: "滴滴",
+        title: "网约车平台组织架构",
+        file: "./didi_org_chart_v2.0.html",
+        method: "岗位线索反推",
+        region: "中国",
+        status: "已上线",
+        pages: 1,
+        tracks: 4,
+        roles: 40,
+        keywords: ["didi", "网约车", "平台", "运营", "客服", "安全"],
+        desc: "结合招聘岗位线索与公开业务信息，反推滴滴网约车平台在运营、产品技术、市场和体验客服上的核心组织结构。",
+        accent: "linear-gradient(135deg, #d55d1f, #f0b84a)"
+      }
+    ];
+
+    const roadmapCount = 3;
+    const filters = [
+      { id: "all", label: "全部" },
+      { id: "招聘岗位反推", label: "招聘岗位反推" },
+      { id: "岗位线索反推", label: "岗位线索反推" },
+      { id: "中国", label: "中国公司" },
+      { id: "国际", label: "国际业务" }
+    ];
+
+    const filtersEl = document.getElementById("filters");
+    const cardsGrid = document.getElementById("cardsGrid");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const themeBtn = document.getElementById("themeBtn");
+    let activeFilter = "all";
+
+    function setTheme(dark) {
+      document.body.classList.toggle("dark", dark);
+      document.getElementById("themeIcon").textContent = dark ? "☀️" : "🌙";
+      document.getElementById("themeLabel").textContent = dark ? "日间模式" : "夜间模式";
+      try {
+        localStorage.setItem("robotaxi-org-theme", dark ? "dark" : "light");
+      } catch (error) {}
+    }
+
+    function matchesFilter(page) {
+      if (activeFilter === "all") return true;
+      if (activeFilter === "国际") return /美国|日本|国际|中美/.test(page.region);
+      if (activeFilter === "中国") return /中国/.test(page.region);
+      return page.method === activeFilter;
+    }
+
+    function matchesSearch(page, keyword) {
+      if (!keyword) return true;
+      const haystack = [
+        page.company,
+        page.title,
+        page.method,
+        page.region,
+        page.desc,
+        ...page.keywords
+      ].join(" ").toLowerCase();
+      return haystack.includes(keyword.toLowerCase());
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = filters.map((filter) => `
+        <button class="filter-chip ${filter.id === activeFilter ? "active" : ""}" type="button" data-filter="${filter.id}">
+          ${filter.label}
+        </button>
+      `).join("");
+    }
+
+    function renderCards() {
+      const keyword = searchInput.value.trim();
+      const result = pages.filter((page) => matchesFilter(page) && matchesSearch(page, keyword));
+
+      cardsGrid.innerHTML = result.map((page) => `
+        <article class="card" style="--accent:${page.accent}">
+          <div class="card-badges">
+            <span class="badge status">${page.status}</span>
+            <span class="badge">${page.method}</span>
+            <span class="badge">${page.region}</span>
+          </div>
+          <h3>${page.company}</h3>
+          <span class="kicker">${page.title}</span>
+          <p class="desc">${page.desc}</p>
+          <div class="meta">
+            <div class="meta-block">
+              <strong>${page.roles}</strong>
+              <span>关键岗位 / 职位</span>
+            </div>
+            <div class="meta-block">
+              <strong>${page.tracks}</strong>
+              <span>主线 / 职能板块</span>
+            </div>
+            <div class="meta-block">
+              <strong>${page.pages}</strong>
+              <span>独立页面</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="card-link primary" href="${page.file}">打开页面</a>
+            <a class="card-link" href="${page.file}" target="_blank" rel="noreferrer">新标签查看</a>
+          </div>
+        </article>
+      `).join("");
+
+      emptyState.hidden = result.length !== 0;
+    }
+
+    function renderMetrics() {
+      document.getElementById("siteCount").textContent = pages.length;
+      document.getElementById("companyCount").textContent = pages.length;
+      document.getElementById("metricCompanies").textContent = pages.length;
+      document.getElementById("metricPages").textContent = pages.length;
+      document.getElementById("metricRoles").textContent = pages.reduce((sum, page) => sum + page.roles, 0);
+      document.getElementById("metricTracks").textContent = pages.reduce((sum, page) => sum + page.tracks, 0);
+    }
+
+    filtersEl.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      activeFilter = button.dataset.filter;
+      renderFilters();
+      renderCards();
+    });
+
+    searchInput.addEventListener("input", renderCards);
+    themeBtn.addEventListener("click", () => {
+      setTheme(!document.body.classList.contains("dark"));
+    });
+
+    try {
+      setTheme(localStorage.getItem("robotaxi-org-theme") === "dark");
+    } catch (error) {
+      setTheme(false);
+    }
+
+    renderMetrics();
+    renderFilters();
+    renderCards();
+  </script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waymo 非技术类部门架构图</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Theme variables ── */
+:root {
+  --bg:         #07080c;
+  --topbar-bg:  rgba(7,8,12,0.96);
+  --border:     #252840;
+  --logo-color: #fff;
+  --pill-bg:    #13151f;
+  --pill-color: #8b92a8;
+  --pill-span:  #e8eaf2;
+  --hint-color: #6b7490;
+  --root-bg1:   #1a1f30;
+  --root-bg2:   #0f1320;
+  --root-bdr:   #3b4f7a;
+  --root-label: #fff;
+  --root-sub:   #7aa4e0;
+  --trunk-bg:   #2a3050;
+  --h-line-bg:  #2a3050;
+  --b-trunk-bg: #222640;
+  --db-bdr:     #222640;
+  --db-bdr-hov: #343860;
+  --dh-bg:      #0e1020;
+  --dh-bg-hov:  #141628;
+  --dbg-bg:     #181b2c;
+  --dbg-bdr:    #2a2e48;
+  --dbg-color:  #7880a0;
+  --da-color:   #5a6080;
+  --jl-bg:      #0b0d1a;
+  --ji-bdr:     #181b2e;
+  --ji-bg-hov:  #111428;
+  --jit-color:  #c8cfe0;
+  --jiloc-color:#6870a0;
+  --je-color:   #5a6080;
+  --jd-bg:      #090b16;
+  --jd-bdr:     #181b2e;
+  --jdl-color:  #6870a0;
+  --jdi-color:  #9aa4c4;
+  --jdi-bdr:    #2a2e48;
+  --li-color:   #a0a8c4;
+  --li-bullet:  #4a5070;
+  --sal-color:  #5db856;
+  --sal-bg:     rgba(61,140,54,.15);
+  --sal-bdr:    rgba(61,140,54,.3);
+  --legend-bg:  #0d0f1a;
+  --legend-bdr: #252840;
+  --legend-li:  #8b92a8;
+}
+
+body.light {
+  --bg:         #f4f5f9;
+  --topbar-bg:  rgba(244,245,249,0.96);
+  --border:     #d0d4e4;
+  --logo-color: #0f1117;
+  --pill-bg:    #e8eaf2;
+  --pill-color: #5a6175;
+  --pill-span:  #0f1117;
+  --hint-color: #7a8090;
+  --root-bg1:   #dde4f4;
+  --root-bg2:   #cfd9f0;
+  --root-bdr:   #7ea8e0;
+  --root-label: #0f1117;
+  --root-sub:   #2d60b8;
+  --trunk-bg:   #b0bccc;
+  --h-line-bg:  #b0bccc;
+  --b-trunk-bg: #c8d0e0;
+  --db-bdr:     #d0d4e4;
+  --db-bdr-hov: #a8b0cc;
+  --dh-bg:      #e8eaf2;
+  --dh-bg-hov:  #dde0ee;
+  --dbg-bg:     #f4f5f9;
+  --dbg-bdr:    #d0d4e4;
+  --dbg-color:  #6870a0;
+  --da-color:   #7a8090;
+  --jl-bg:      #edf0f8;
+  --ji-bdr:     #d8dcea;
+  --ji-bg-hov:  #e4e7f4;
+  --jit-color:  #1a2030;
+  --jiloc-color:#7a8090;
+  --je-color:   #7a8090;
+  --jd-bg:      #e8ecf6;
+  --jd-bdr:     #d0d4e4;
+  --jdl-color:  #7a8090;
+  --jdi-color:  #2a3248;
+  --jdi-bdr:    #b8c0d4;
+  --li-color:   #202840;
+  --li-bullet:  #8090b0;
+  --sal-color:  #1a6018;
+  --sal-bg:     rgba(26,96,24,.1);
+  --sal-bdr:    rgba(26,96,24,.28);
+  --legend-bg:  #ffffff;
+  --legend-bdr: #d0d4e4;
+  --legend-li:  #5a6175;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--jit-color);
+  min-height: 100vh; overflow-x: auto;
+  transition: background .25s, color .25s;
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 36px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0;
+  background: var(--topbar-bg); backdrop-filter: blur(10px); z-index: 200;
+  transition: background .25s, border-color .25s;
+}
+.logo {
+  font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--logo-color);
+  display: flex; align-items: center; gap: 10px;
+  transition: color .25s;
+}
+.logo-dot { width: 8px; height: 8px; border-radius: 50%; background: #4f9cf9; animation: pulse 2.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.stat-pill {
+  font-size: 11px; color: var(--pill-color);
+  background: var(--pill-bg); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 12px;
+  transition: background .25s, border-color .25s;
+}
+.stat-pill span { color: var(--pill-span); font-weight: 500; }
+.hint { font-size: 11px; color: var(--hint-color); }
+
+/* ── Theme toggle button ── */
+.theme-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 13px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--pill-bg); color: var(--pill-span);
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .2s; white-space: nowrap;
+  outline: none;
+}
+.nav-link {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 13px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--pill-bg); color: var(--pill-span);
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+  text-decoration: none; transition: all .2s; white-space: nowrap;
+}
+.nav-link:hover { border-color: #4f9cf9; color: #4f9cf9; }
+.theme-btn:hover { border-color: #4f9cf9; color: #4f9cf9; }
+.theme-btn .tb-icon { font-size: 13px; line-height: 1; }
+
+.canvas-wrap { padding: 36px 24px 80px; min-width: 1100px; }
+.root { display: flex; flex-direction: column; align-items: center; }
+.root-node {
+  background: linear-gradient(135deg, var(--root-bg1) 0%, var(--root-bg2) 100%);
+  border: 1.5px solid var(--root-bdr); border-radius: 14px; padding: 14px 40px;
+  text-align: center; box-shadow: 0 0 40px rgba(79,156,249,.08);
+  transition: background .25s, border-color .25s;
+}
+.root-node .rl { font-family:'Syne',sans-serif; font-size: 18px; font-weight: 800; color: var(--root-label); transition: color .25s; }
+.root-node .rs { font-size: 11px; color: var(--root-sub); margin-top: 3px; transition: color .25s; }
+.trunk { width: 1.5px; height: 30px; background: var(--trunk-bg); margin: 0 auto; transition: background .25s; }
+
+/* Pillars row */
+.pillars { display: flex; align-items: flex-start; position: relative; width: 100%; max-width: 1320px; }
+.h-line { position: absolute; top: 0; left: 12.5%; right: 12.5%; height: 1.5px; background: var(--h-line-bg); transition: background .25s; }
+.pillar { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.p-trunk { width: 1.5px; height: 26px; background: var(--h-line-bg); transition: background .25s; }
+.p-head {
+  border-radius: 11px; padding: 11px 16px; text-align: center;
+  width: calc(100% - 28px); border: 1px solid transparent; margin-bottom: 2px;
+  transition: background .25s, border-color .25s;
+}
+.p-title { font-family:'Syne',sans-serif; font-size: 14px; font-weight: 700; }
+.p-sub { font-size: 11px; margin-top: 3px; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+
+.p-product { background: rgba(79,156,249,.08); border-color: rgba(79,156,249,.2); }
+.p-product .p-title,.p-product .p-sub { color: #3a82e0; }
+.p-ops { background: rgba(45,212,191,.08); border-color: rgba(45,212,191,.2); }
+.p-ops .p-title,.p-ops .p-sub { color: #0d9488; }
+.p-mkt { background: rgba(249,112,102,.08); border-color: rgba(249,112,102,.2); }
+.p-mkt .p-title,.p-mkt .p-sub { color: #e84f44; }
+.p-pol { background: rgba(251,191,36,.08); border-color: rgba(251,191,36,.2); }
+.p-pol .p-title,.p-pol .p-sub { color: #b38e10; }
+
+body:not(.light) .p-product .p-title, body:not(.light) .p-product .p-sub { color: #7ab8ff; }
+body:not(.light) .p-ops .p-title, body:not(.light) .p-ops .p-sub { color: #5de0c8; }
+body:not(.light) .p-mkt .p-title, body:not(.light) .p-mkt .p-sub { color: #f97066; }
+body:not(.light) .p-pol .p-title, body:not(.light) .p-pol .p-sub { color: #fbbf24; }
+
+/* Branch area */
+.branch { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0 12px; gap: 0; }
+.b-trunk { width: 1.5px; height: 18px; background: var(--b-trunk-bg); transition: background .25s; }
+
+/* Dept block */
+.db { width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--db-bdr); margin-bottom: 9px; transition: border-color .15s; }
+.db:hover { border-color: var(--db-bdr-hov); }
+.dh {
+  display: flex; align-items: center; gap: 7px; padding: 8px 11px;
+  cursor: pointer; background: var(--dh-bg); user-select: none; transition: background .12s;
+}
+.dh:hover { background: var(--dh-bg-hov); }
+.dd { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dn { font-family:'Syne',sans-serif; font-size: 13px; font-weight: 700; flex: 1; }
+.dbg { font-size: 10px; padding: 2px 8px; border-radius: 8px; background: var(--dbg-bg); border: 1px solid var(--dbg-bdr); color: var(--dbg-color); transition: background .25s, border-color .25s, color .25s; }
+.da { font-size: 10px; color: var(--da-color); transition: transform .2s, color .25s; flex-shrink: 0; }
+.db.open .da { transform: rotate(180deg); }
+
+/* Job list */
+.jl { display: none; background: var(--jl-bg); border-top: 1px solid var(--db-bdr); transition: background .25s; }
+.db.open .jl { display: block; }
+
+/* Job item */
+.ji { border-bottom: 1px solid var(--ji-bdr); cursor: pointer; transition: background .1s; }
+.ji:last-child { border-bottom: none; }
+.ji:hover { background: var(--ji-bg-hov); }
+.jih { display: flex; align-items: center; gap: 7px; padding: 8px 12px; }
+.jit { font-size: 12.5px; color: var(--jit-color); flex: 1; line-height: 1.4; transition: color .25s; }
+.jiloc { font-size: 10.5px; color: var(--jiloc-color); white-space: nowrap; transition: color .25s; }
+.je { font-size: 10px; color: var(--je-color); transition: transform .15s, color .25s; flex-shrink: 0; }
+.ji.open .je { transform: rotate(180deg); }
+
+/* JD drawer */
+.jd { display: none; padding: 0 12px 13px 22px; background: var(--jd-bg); border-top: 1px solid var(--jd-bdr); transition: background .25s; }
+.ji.open .jd { display: block; }
+.jdl { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--jdl-color); margin: 10px 0 5px; transition: color .25s; }
+.jdi { font-size: 12px; color: var(--jdi-color); line-height: 1.65; font-weight: 400; border-left: 2px solid var(--jdi-bdr); padding-left: 10px; margin-bottom: 2px; transition: color .25s, border-color .25s; }
+.jdul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.jdul li { font-size: 11.5px; color: var(--li-color); padding-left: 14px; position: relative; line-height: 1.55; font-weight: 400; transition: color .25s; }
+.jdul li::before { content: '—'; position: absolute; left: 0; color: var(--li-bullet); font-size: 10px; transition: color .25s; }
+.jdsal { display: inline-block; margin-top: 8px; font-size: 11px; color: var(--sal-color); background: var(--sal-bg); border: 1px solid var(--sal-bdr); border-radius: 8px; padding: 3px 10px; transition: color .25s, background .25s, border-color .25s; }
+
+/* Legend */
+.legend { position: fixed; bottom: 20px; right: 20px; background: var(--legend-bg); border: 1px solid var(--legend-bdr); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; z-index: 100; transition: background .25s, border-color .25s; }
+.li { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--legend-li); transition: color .25s; }
+.ld { width: 8px; height: 8px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><div class="logo-dot"></div>Waymo 非技术类部门架构图</div>
+  <div class="topbar-right">
+    <div class="stat-pill"><span>62</span> 在招职位</div>
+    <div class="stat-pill"><span>11</span> 部门</div>
+    <div class="stat-pill"><span>4</span> 职能板块</div>
+    <div class="hint">▸ 点击部门 / 职位展开详情</div>
+    <a class="nav-link" href="./index.html">← 首页</a>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+      <span class="tb-icon" id="themeIcon">☀️</span>
+      <span id="themeLabel">日间模式</span>
+    </button>
+  </div>
+</div>
+
+<div class="canvas-wrap"><div class="root">
+
+  <div class="root-node">
+    <div class="rl">Waymo</div>
+    <div class="rs">非技术职能组织 · 数据来源 careers.withwaymo.com · 2025.03</div>
+  </div>
+  <div class="trunk"></div>
+
+  <div class="pillars">
+    <div class="h-line"></div>
+
+    <!-- ═══ PRODUCT ═══ -->
+    <div class="pillar">
+      <div class="p-trunk"></div>
+      <div class="p-head p-product"><div class="p-title">Product · 产品</div><div class="p-sub">78L · 30 roles</div></div>
+      <div class="branch">
+        <div class="b-trunk"></div>
+
+        <div class="db open" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#4f9cf9"></div><span class="dn" style="color:#7ab8ff">Product Management</span><span class="dbg">PM · GPM · SPM</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">PM, In-Car Experience</span><span class="jiloc">MTV/SF</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">负责 Waymo 车内体验产品路线图，通过建立信任和提供优质体验驱动用户留存与复购。</p><div class="jdl">核心职责</div><ul class="jdul"><li>主导车内体验路线图，定义乘客与产品的交互方式</li><li>将公司级目标转化为团队级成果，构建数据支撑的路线图</li><li>与 UX 设计、UX 研究和工程团队协作，将乘客需求转化为产品</li><li>跨职能协调市场、商业、监管团队，推动产品上线</li></ul><div class="jdl">任职要求</div><ul class="jdul"><li>4–8 年 PM 经验，消费类/移动出行经验优先</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">PM, Driving Behaviors</span><span class="jiloc">MTV/SF</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">负责 AI/ML 和规划技术路线图，推动 Waymo Driver 在国内外市场及多硬件平台的规模化。</p><div class="jdl">核心职责</div><ul class="jdul"><li>制定驾驶行为产品路线图，协调工程技术与业务目标</li><li>深入分析车队实际里程数据，定义需求并指导技术取舍</li><li>与运营、系统工程、其他团队对齐，推动产品上市</li></ul><span class="jdsal">薪资 $204k–$259k</span></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">PM, Vehicle</span><span class="jiloc">MTV/SF</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>定义车辆平台产品需求与路线图</li><li>与硬件工程、供应链、安全团队协作推进车型开发</li><li>管理多代车型 ODD 扩展策略</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">PM, Perception ML Foundations</span><span class="jiloc">MTV/SF</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>定义感知 ML 基础平台的产品路线图</li><li>推动 AI 能力从研究到商业部署的转化</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">PM, Regulatory Reporting</span><span class="jiloc">MTV/SF</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>与政策和法律团队合作，定义监管报告产品需求</li><li>构建自动化合规报告工具和数据管道</li><li>跟踪各州 AV 监管变化，提前规划产品响应</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Group PM, London</span><span class="jiloc">London</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">Waymo 首个国际市场（伦敦）的产品负责人，带领 PM 团队推动英国市场产品策略与本地化落地。</p><div class="jdl">核心职责</div><ul class="jdul"><li>定义伦敦市场产品策略与路线图</li><li>管理多名 PM，推动跨城市产品扩展框架</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Sr PM, Evaluation & Expansions</span><span class="jiloc">MTV/SF</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">负责 Waymo Driver 评估体系与新城市扩展的产品策略，是开城决策的核心产品角色。</p><div class="jdl">核心职责</div><ul class="jdul"><li>建立 Waymo Driver 能力评估框架和上线标准</li><li>推动新 ODD、新城市的产品评估与扩展决策</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Sr PM, Simulation Realism / AI Data Mining / New Scope / Planner</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>Simulation Realism：提升仿真环境真实度，推进 sim-to-real 迁移策略</li><li>AI Data Mining：定义数据挖掘与自动标注工具路线图</li><li>New Scope Evaluation：推动新驾驶场景的评估与产品化</li><li>Planner：与规划算法团队协作，定义驾驶决策产品方向</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#a78bfa"></div><span class="dn" style="color:#c4b5fd">Product Data Science</span><span class="dbg">Growth · Marketplace · Ops</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Sr Manager, DS — Fleet Optimization & Orchestration</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">带领 Growth & Rider Experience 两条数据科学线，是 Waymo 增长职能的核心管理岗。</p><div class="jdl">核心职责</div><ul class="jdul"><li>管理 Growth DS 和 Rider Experience DS 两个子团队</li><li>推动车队调度、充电策略、匹配算法的数据科学优化</li><li>建立核心商业指标体系，为产品决策提供数据支撑</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Sr Product DS, Marketplace Algorithms ML</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>优化定价/匹配/定位算法，提升平台效率和 rider 体验</li><li>构建 A/B 实验框架，量化算法优化效果</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Sr Product DS, In Car Experience</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>分析乘客行为数据，识别体验优化机会</li><li>建立 rider 满意度、NPS 等核心指标体系</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Staff Product DS, Operation Center</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>建立运营中心核心指标仪表板和分析体系</li><li>开发预测模型，支持事件响应和资源调配</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Business Intelligence Lead / Analyst</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>构建核心业务指标体系和自助分析平台</li><li>开发跨市场商业智能报告</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#64748b"></div><span class="dn" style="color:#94a3b8">Technical Program Management</span><span class="dbg">TPM · Program Mgr · 10 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">TPM, Commercialization (×2)</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>管理商业化产品路线图执行，协调多团队依赖关系</li><li>识别项目风险，向高管层汇报关键里程碑</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">TPM, Release / Onboard Systems / Sys Eng</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>Release TPM：管理软件发布节奏，确保质量与安全</li><li>Onboard Systems TPM：协调车载硬件与软件集成</li><li>Systems Engineering TPM：跨系统工程项目规划与执行</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Program Mgr, International Regulatory</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>管理英国、日本等市场监管申请流程</li><li>与政策、法律、工程团队协作准备监管材料</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Program Mgr, Strategic Business Programs</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>推进战略业务计划执行，管理多优先级资源配置</li><li>向 VP/C-suite 汇报战略项目进展</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#f472b6"></div><span class="dn" style="color:#f9a8d4">UX / Design</span><span class="dbg">2 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">UX Designer, Design System</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>建立和维护跨平台设计组件库</li><li>制定设计标准，赋能产品团队</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Sr UX Engineer, Design Systems & Tooling</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>实现设计 token 和组件，连接设计与工程</li><li>维护设计系统工具链和文档</li></ul></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ OPERATIONS ═══ -->
+    <div class="pillar">
+      <div class="p-trunk"></div>
+      <div class="p-head p-ops"><div class="p-title">Operations · 运营</div><div class="p-sub">RHO · MOps · ProdOps · 18 roles</div></div>
+      <div class="branch">
+        <div class="b-trunk"></div>
+
+        <div class="db open" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#2dd4bf"></div><span class="dn" style="color:#5de0c8">RHO — Market Management</span><span class="dbg">GWE · 6 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Demand Operations PM (Florida / Southeast)</span><span class="jiloc">Remote</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">保持对市场社区情绪和服务质量的持续监测，确保 Waymo 在社区中维持积极形象。</p><div class="jdl">核心职责</div><ul class="jdul"><li>主动识别大型活动风险，制定应对预案，减少服务中断</li><li>构建市场健康度报告，向内部利益相关方汇报</li><li>设计和优化主要场馆的 PUDO 体验</li><li>与当地社区利益相关方建立并维护关系</li><li>基于乘客反馈，监测并响应服务质量问题</li></ul><span class="jdsal">薪资 $101k–$127k</span></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Launch Readiness Manager</span><span class="jiloc">MTV/SF/PHX/LA</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">管理多个新兴市场的车队就绪状态，是 Waymo 开城扩张的核心 PMO 角色。</p><div class="jdl">核心职责</div><ul class="jdul"><li>统筹管理多个新市场的车队就绪情况，对齐性能指标</li><li>协调运营、工程、监管等团队的开城准备</li><li>建立市场开城 checklist 和验收标准</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Supply Operations Manager</span><span class="jiloc">Los Angeles</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">负责供给侧运营战略领导，管理 depot 运营（外包商绩效）、供需规划和市场扩张执行。</p><div class="jdl">核心职责</div><ul class="jdul"><li>管理供需规划，确保运力与在线供给对齐</li><li>监督 depot 运营（外包供应商），确保安全合规</li><li>持续监控绩效指标，提升效率、降低成本</li><li>管理部门预算，识别并实施成本节约举措</li></ul><span class="jdsal">薪资 $161k–$174k · 要求 SQL 技能</span></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Central Production & Performance Sr. Manager (×2)</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">跨市场集中化运营绩效管理，整合多城市运营数据并推动绩效改进。目前在招 2 个坑位。</p><div class="jdl">核心职责</div><ul class="jdul"><li>统筹管理多市场运营生产效率和绩效指标</li><li>推动标准化运营流程在新市场的复制和推广</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#06b6d4"></div><span class="dn" style="color:#67e8f9">RHO — Operations Center</span><span class="dbg">M6D · 4 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Global Service Delivery Program Lead</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">汇报给 Head of Fleet Response，负责外部合作供应商全局战略管理与供需模型优化。</p><div class="jdl">核心职责</div><ul class="jdul"><li>维护并执行与 Waymo 路线图对齐的供应商战略</li><li>建立健壮的治理框架，确保供应商合规和风险管理</li><li>优化供需模型，支持整体劳动力管理和合规</li><li>处理运营中非常规需求和突发事件</li></ul><span class="jdsal">薪资 $190k–$241k · 10年以上经验</span></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Enterprise Support Program Lead</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">负责 Waymo B2B 合作伙伴支持模型（Driven By Waymo 车队运营商），战略设计与日常运营混合角色。</p><div class="jdl">核心职责</div><ul class="jdul"><li>建立 B2B 支持模型、设计战略、对齐 KPI</li><li>推动支持模型随合作伙伴网络增长而规模化</li><li>定义并执行与关键利益相关方的沟通节奏</li></ul><span class="jdsal">薪资 $190k–$241k</span></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Global Process Manager, Waymo Support</span><span class="jiloc">Phoenix</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>拥有端到端客服流程设计（初次联系到问题解决）</li><li>建立所有 Rider Support 渠道的全球标准化 SOP 库</li><li>推动客服工具智能化</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">International Manager, Event Response</span><span class="jiloc">London</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>管理国际市场突发事件和大型活动响应流程</li><li>建立事件响应 playbook 和升级机制</li><li>协调全球运营中心跨时区应急协作</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#34d399"></div><span class="dn" style="color:#6ee7b7">Mapping Operations</span><span class="dbg">7GC · 5 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Mapping Ops Sr Program Manager</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>领导地图运营项目，协调采集车队和数据处理团队</li><li>建立地图质量 KPI 体系和验收标准</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Program Manager, Mapping Operations (×3)</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>管理特定区域地图采集和更新计划</li><li>协调内外部团队完成地图项目交付</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Sr PM, Quality & Training, Maps</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>建立地图运营质量标准和审核流程</li><li>设计并推行内部培训体系，提升团队技能</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#4ade80"></div><span class="dn" style="color:#86efac">Product Operations</span><span class="dbg">ProdOps · WY1 · 3 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Enterprise QMS Manager</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>建立符合 ISO 等标准的企业质量管理体系</li><li>制定质量审核和改进计划</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Platform Enablement Operations Manager</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>管理运营平台工具的需求采集、上线和推广</li><li>推动内部工具使用率和效能提升</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Waymo Operation System Manager</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>管理调度、监控、客服等核心运营系统</li><li>收集运营需求，推动系统功能优化</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ MARKETING ═══ -->
+    <div class="pillar">
+      <div class="p-trunk"></div>
+      <div class="p-head p-mkt"><div class="p-title">Marketing · 市场</div><div class="p-sub">0K5 · Comms · PR · 8 roles</div></div>
+      <div class="branch">
+        <div class="b-trunk"></div>
+
+        <div class="db open" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#f97066"></div><span class="dn" style="color:#fb9b95">Brand Marketing</span><span class="dbg">O-Marketing · 0K5 · 5 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Brand Partnerships Lead</span><span class="jiloc">SF/LA/MTV/NYC</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>识别、谈判和管理高价值品牌合作关系</li><li>设计并执行联合营销活动，扩大 Waymo 品牌覆盖</li><li>建立合作伙伴关系 KPI 体系并向高管汇报</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Brand Partnerships Manager (×2, incl. Activations)</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>执行品牌合作项目，管理合作伙伴日常关系</li><li>策划和执行品牌激活活动（体育赛事、音乐节等）</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Brand Media & Analytics Lead</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>制定并执行品牌媒体策略，管理跨渠道媒体投放</li><li>建立品牌健康度追踪体系（认知度、美誉度）</li><li>分析营销投放效果，提供数据洞察</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Global Marketing Strategy Manager</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>制定覆盖美国和国际市场的整体营销战略框架</li><li>协调各市场营销活动，确保品牌信息一致性</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#fb923c"></div><span class="dn" style="color:#fdba74">Communications & Public Affairs</span><span class="dbg">Comms · 67E · PR · 3 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Public Relations Lead, Japan</span><span class="jiloc">Tokyo</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>建立并维护日本主流媒体关系</li><li>管理 Waymo 日本市场的媒体沟通和新闻发布</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Community Engagement Manager</span><span class="jiloc">Chicago</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>建立与地方政府、社区组织的关系</li><li>组织社区沟通活动，展示 Waymo 的安全和社区价值</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Policy Showcases & Events Manager, East Coast</span><span class="jiloc">DC/NYC</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>策划面向政策制定者的 Waymo 试乘活动</li><li>管理政策圈关系和活动邀请名单</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ POLICY / BD / INSURANCE ═══ -->
+    <div class="pillar">
+      <div class="p-trunk"></div>
+      <div class="p-head p-pol"><div class="p-title">Policy · BD · Insurance</div><div class="p-sub">67C · PPL · 6A1 · 7 roles</div></div>
+      <div class="branch">
+        <div class="b-trunk"></div>
+
+        <div class="db open" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#fbbf24"></div><span class="dn" style="color:#fde68a">Policy</span><span class="dbg">O-Policy-Corp · 67C</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Policy Showcases & Events Manager, East Coast</span><span class="jiloc">DC/NYC</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">负责面向政策圈（议员、监管机构、智库等）的 Waymo 技术展示活动策划，通过实地体验推动 AV 政策支持。</p><div class="jdl">核心职责</div><ul class="jdul"><li>策划并执行面向政策制定者的 Waymo 试乘活动</li><li>管理政策圈关系和活动邀请名单</li><li>与政策和公关团队协调，确保活动信息准确传达</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#f59e0b"></div><span class="dn" style="color:#fcd34d">Partnerships / BD</span><span class="dbg">PPL · 1 role</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">BD & Strategic Partnerships Lead, Japan</span><span class="jiloc">Tokyo</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">Waymo 日本市场 BD 负责人，管理 Nihon Kotsu、GO 等本地合作伙伴，推动日本市场商业化。</p><div class="jdl">核心职责</div><ul class="jdul"><li>识别、谈判并建立日本市场战略合作关系</li><li>管理与本地合作伙伴的日常关系</li><li>推进日本市场 Waymo 服务的商业落地</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db" onclick="toggleDept(event,this)">
+          <div class="dh"><div class="dd" style="background:#d97706"></div><span class="dn" style="color:#fbbf24">Insurance & Risk</span><span class="dbg">O-Insur-Corp · 6A1 · 5 roles</span><span class="da">▾</span></div>
+          <div class="jl">
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Head of Risk Analytics</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">职位概述</div><p class="jdi">负责 Waymo 风险分析团队，通过量化分析为保险定价、事故预防和业务风险管理提供数据支撑。</p><div class="jdl">核心职责</div><ul class="jdul"><li>带领风险分析团队，建立 AV 风险量化模型</li><li>为保险谈判和定价策略提供分析支持</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Insurance Risk Manager</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>管理 Waymo 商业保险项目和保险公司关系</li><li>分析事故数据，推动保险定价优化</li><li>支持新市场进入的保险合规准备</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Strategy & Ops Lead, Risk & Insurance</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>推进保险业务战略规划和年度预算</li><li>优化保险理赔和风险管理运营流程</li></ul></div>
+            </div>
+            <div class="ji" onclick="toggleJob(event,this)">
+              <div class="jih"><span class="jit">Claims Advocate / Claim Solutions Analyst</span><span class="je">▾</span></div>
+              <div class="jd"><div class="jdl">核心职责</div><ul class="jdul"><li>处理 Waymo 车辆事故的保险理赔案件</li><li>分析理赔数据，识别流程改进机会</li></ul></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div></div>
+
+<div class="legend">
+  <div class="li"><div class="ld" style="background:#4f9cf9"></div>Product · 产品</div>
+  <div class="li"><div class="ld" style="background:#2dd4bf"></div>Operations · 运营</div>
+  <div class="li"><div class="ld" style="background:#f97066"></div>Marketing · 市场</div>
+  <div class="li"><div class="ld" style="background:#fbbf24"></div>Policy / BD / Insurance</div>
+</div>
+
+<script>
+function toggleDept(e, el) { e.stopPropagation(); el.classList.toggle('open'); }
+function toggleJob(e, el) { e.stopPropagation(); el.classList.toggle('open'); }
+
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light');
+  document.getElementById('themeIcon').textContent  = isLight ? '🌙' : '☀️';
+  document.getElementById('themeLabel').textContent = isLight ? '夜间模式' : '日间模式';
+  try { localStorage.setItem('waymo-theme', isLight ? 'light' : 'dark'); } catch(e) {}
+}
+
+// Restore preference
+try {
+  if (localStorage.getItem('waymo-theme') === 'light') {
+    document.body.classList.add('light');
+    document.getElementById('themeIcon').textContent  = '🌙';
+    document.getElementById('themeLabel').textContent = '夜间模式';
+  }
+} catch(e) {}
+</script>
+</body>
+</html>
